@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kernel</title>
+<meta name="theme-color" content="#0f3b2e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quick, encouraging — a pocket coach, not a lecture
+   IDEA: a deck of seed packets; each idea is a kernel you pocket and plant
+   PICTURE: the swipeable card deck itself, big and centred
+   COLOUR and TYPE: forest green field, sun-yellow accent, white cards; Fraunces titles, Figtree text
+   LAYOUT: slim header with streak ring, topic chips, deck, bottom tab bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0a1511);--field:light-dark(#0f3b2e,#0f2a21);--card:light-dark(#ffffff,#13231d);--ink:light-dark(#10201a,#e9f1ec);--mute:light-dark(#5b6b64,#93a69d);--sun:#ffcf3f;--line:light-dark(#d9e3dd,#21362d);--leaf:#2f8f6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,textarea,select{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;width:100%}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--field);color:#fff;padding:14px max(5vw,16px) 22px}
+.bar{display:flex;align-items:center;gap:12px;max-width:1040px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;flex:1}
+.logo h1{font-size:26px}
+.streak{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfe5da}
+.ring{width:46px;height:46px}
+.ring b{font-size:13px}
+.tabs{display:flex;gap:6px;max-width:1040px;margin:14px auto 0}
+.tabs button{background:transparent;color:#cfe5da;padding:0 14px}
+.tabs button[aria-selected=true]{background:var(--sun);color:#10201a}
+@media(max-width:640px){.tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--field);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:9;justify-content:space-around;border-top:1px solid #ffffff22}.tabs button{flex:1}}
+</style>
+<header class="top">
+  <div class="bar">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="20" rx="10" ry="12" fill="#ffcf3f"/><ellipse cx="14" cy="16" rx="3" ry="5" fill="#fff" opacity=".45"/><path d="M17 8c0-4 3-6 7-6-1 4-3 6-7 6z" fill="#7fd1a8"/></svg>
+      <h1>Kernel</h1>
+    </div>
+    <div class="streak">
+      <div><div id="streakTxt">0 day streak</div><div id="goalTxt">0 of 5 today</div></div>
+      <svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#ffffff22" stroke-width="5"/><circle id="ringArc" cx="23" cy="23" r="19" fill="none" stroke="#ffcf3f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 120" transform="rotate(-90 23 23)"/></svg>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-v="explore">Explore</button>
+    <button role="tab" aria-selected="false" data-v="stashes">Stashes</button>
+    <button role="tab" aria-selected="false" data-v="create">Create</button>
+    <button role="tab" aria-selected="false" data-v="settings">Settings</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1040px;margin:0 auto;padding:18px max(4vw,14px)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);min-height:40px;border-radius:99px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gen{display:flex;gap:8px;margin:14px 0 6px}
+.gen button{background:var(--leaf);color:#fff;flex:none}
+.note{font-size:13px;color:var(--mute);margin:4px 2px 14px}
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:none}
+.card{flex:0 0 min(560px,88%);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 24px 18px;display:flex;flex-direction:column;min-height:400px;box-shadow:0 10px 30px -18px #0f3b2e88;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:var(--c,var(--leaf))}
+.tag{font-size:13px;font-weight:600;color:var(--c,var(--leaf))}
+.card h3{font-size:clamp(24px,5vw,32px);margin:8px 0 14px}
+.card p{margin:0 0 10px;font-size:17px}
+.acts{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
+.acts button{background:light-dark(#eef3ef,#1b3029)}
+.acts .read.on{background:var(--leaf);color:#fff}
+.acts .save.on{background:var(--sun);color:#10201a}
+.nav{display:flex;justify-content:center;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+.nav button{background:var(--card);border:1px solid var(--line)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+</style>
+<main>
+<section id="explore">
+  <div class="chips" id="chips"></div>
+  <form class="gen" id="genForm">
+    <input id="genIn" placeholder="Make new ideas about… e.g. stoicism, sleep, sales" aria-label="Topic for new ideas">
+    <button id="genBtn">Make 5</button>
+  </form>
+  <div class="note" id="genNote">Starter ideas below are written for this app. Type any topic to grow more.</div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Idea cards"></div>
+  <div class="nav"><button id="prev" aria-label="Previous idea">‹</button><span id="pos">1 / 1</span><button id="next" aria-label="Next idea">›</button></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.stash{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:110px;display:flex;flex-direction:column;gap:6px}
+.stash h3{font-size:22px}.stash span{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1 1 200px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.mini h3{font-size:20px;margin:4px 0 6px}.mini p{margin:0;color:var(--mute)}
+.mini .acts{padding-top:10px}
+.back{background:transparent;padding:0;color:var(--leaf)}
+.primary{background:var(--leaf);color:#fff}
+</style>
+<section id="stashes" class="hidden">
+  <div id="stashList">
+    <h2 style="font-size:32px">Your stashes</h2>
+    <form class="row" id="newStash" style="margin-top:14px"><input class="grow" id="stashName" placeholder="New stash name, e.g. Morning mindset" aria-label="New stash name"><button class="primary">Add stash</button></form>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div id="stashOpen" class="hidden">
+    <button class="back" id="backBtn">‹ All stashes</button>
+    <div class="row"><h2 id="openTitle" style="font-size:32px;flex:1"></h2><button id="delStash" style="background:transparent;color:var(--mute)">Delete stash</button></div>
+    <div id="openList"></div>
+  </div>
+</section>
+
+<section id="create" class="hidden">
+  <h2 style="font-size:32px">Stash your own idea</h2>
+  <p class="note">Something from a book, a podcast or your own head. Keep it short enough to read in a minute.</p>
+  <form id="mkForm" style="display:grid;gap:12px;max-width:620px">
+    <input id="mkTitle" placeholder="Title" required aria-label="Title">
+    <textarea id="mkBody" rows="6" placeholder="The idea, in your words" required aria-label="Idea"></textarea>
+    <div class="row"><input class="grow" id="mkTag" placeholder="Topic, e.g. Breathwork" aria-label="Topic"><select class="grow" id="mkStash" aria-label="Stash"></select></div>
+    <button class="primary">Save idea</button>
+  </form>
+</section>
+<section id="settings" class="hidden">
+  <h2 style="font-size:32px">Settings</h2>
+  <div class="mini">
+    <h3>Make new ideas with AI</h3>
+    <p>The Make 5 button needs an Anthropic API key from console.anthropic.com. It stays on this phone only and is sent nowhere but Anthropic.</p>
+    <form class="row" id="keyForm" style="margin-top:12px"><input class="grow" id="keyIn" type="password" placeholder="sk-ant-…" aria-label="API key" autocomplete="off"><button class="primary">Save key</button></form>
+    <p id="keyNote" style="margin-top:8px"></p>
+  </div>
+  <div class="mini">
+    <h3>Backup</h3>
+    <p>Your stashes and streak live on this device. Download a backup now and then, or restore one on a new phone.</p>
+    <div class="row" style="margin-top:12px"><button class="primary" id="expBtn">Download backup</button><label class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;cursor:pointer;background:light-dark(#eef3ef,#1b3029);color:var(--ink)">Restore backup<input type="file" id="impIn" accept="application/json" hidden></label></div>
+  </div>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--card);width:min(520px,100%);border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:22px;margin-bottom:12px}
+.opts{display:grid;gap:8px;max-height:50vh;overflow:auto}
+.opts button{background:light-dark(#eef3ef,#1b3029);text-align:left}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;transition:opacity .3s}
+</style>
+<div class="sheet hidden" id="sheet"><div>
+  <h3>Save to a stash</h3>
+  <div class="opts" id="opts"></div>
+  <form class="row" id="sheetNew" style="margin-top:10px"><input class="grow" id="sheetName" placeholder="Or a new stash" aria-label="New stash"><button class="primary">Add</button></form>
+  <button id="sheetX" style="background:transparent;width:100%;margin-top:6px;color:var(--mute)">Cancel</button>
+</div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+const COL={Mindset:'#2f8f6b',Productivity:'#3b6fd8',Calm:'#7a5cc7',Habits:'#d9822b',Body:'#c2414b',People:'#c2417f',Money:'#1f8a8a',Creativity:'#b58b00'};
+const SEED=[
+['Mindset','Respond, don\'t react','Between what happens and what you do there is a small gap. Most of life\'s regrets come from skipping it.','Practise widening it: one slow breath before any reply that matters. The pause is where your choice lives.'],
+['Mindset','Identity beats willpower','"I\'m trying to quit" keeps you negotiating. "I\'m not a smoker" ends the negotiation.','Decide who you are first, then let actions vote for that person. Each small action is evidence.'],
+['Mindset','Excitement is a compass','When two paths look equal, follow the one that pulls you most, to the degree you can act on it now.','You don\'t need the whole route. Take the next exciting step you can actually take today, with no fixed idea of the outcome.'],
+['Mindset','Read the room before the words','People leak their state long before they speak it: posture, breathing, where their feet point.','Notice the baseline first. A change from someone\'s normal tells you more than any single gesture.'],
+['Productivity','The two-minute start','Big tasks stall because starting feels expensive. Shrink the start until it\'s almost silly.','Open the file. Put on your trainers. Write one sentence. Momentum does the rest more often than motivation does.'],
+['Productivity','One thing first','Before email or messages, do the task that would make the day a win even if nothing else got done.','Mornings are your clearest hours. Spend them on your work, not on other people\'s requests.'],
+['Productivity','Batch the small stuff','Every switch between tasks costs focus that takes minutes to rebuild.','Group replies, errands and admin into one block. Protect the rest of the day for deep work.'],
+['Productivity','Write it down to let it go','An open loop in your head keeps pinging you. A note on paper lets the brain stop rehearsing it.','End each day with a quick brain dump and tomorrow\'s top three.'],
+['Calm','Long out-breath, calm body','Breathing out longer than you breathe in nudges the nervous system towards rest.','Try in through the nose for 4, out through the mouth for 6 to 8. Five rounds is often enough to feel the shift.'],
+['Calm','Name it to tame it','Putting a feeling into words, even silently, takes some of the heat out of it.','"This is anger." "This is fear of being left." Labelling turns a wave into something you can look at.'],
+['Calm','Box breathing','In for 4, hold for 4, out for 4, hold for 4. Simple enough to do anywhere, steady enough to work under pressure.','Use it before a hard call, a lift or a tough conversation.'],
+['Calm','Feet on the floor','When your head races, move attention to the body. Feel your feet, the weight in the chair, five things you can see.','Grounding pulls you back to the present, the only place you can act.'],
+['Habits','Make it obvious','Habits start with a cue. Put the cue where you can\'t miss it.','Vitamins next to the kettle. Gym bag by the door. Phone charging outside the bedroom.'],
+['Habits','Stack it','Attach a new habit to one you already do: "After I pour my coffee, I will stretch for two minutes."','The old habit becomes the trigger, so you don\'t rely on remembering.'],
+['Habits','Never miss twice','Missing once is an accident. Missing twice is the start of a new habit.','When you slip, make the very next chance count, even with a tiny version.'],
+['Habits','Track the streak','A visible chain of done days is motivating on its own. You start protecting it.','Keep the target small enough that the streak survives a bad day.'],
+['Body','Progress is boring','Strength comes from repeating the same lifts and adding a little, week after week.','Novelty feels productive but slow, steady overload is what changes the body.'],
+['Body','Sleep is the multiplier','Training, mood, focus and appetite all get worse on short sleep.','Fix a wake time, get daylight early, and keep the last hour before bed dim and screen-light.'],
+['Body','Protein at every meal','Spreading protein across the day supports muscle repair better than one huge serving.','Aim for a palm-sized portion or more each time you eat.'],
+['People','Listen to understand','Most people listen while loading their reply. They can feel it.','Try repeating back what you heard before you answer. People soften when they feel understood.'],
+['People','Boundaries are information','A boundary isn\'t a punishment. It tells someone how to stay close to you.','Say it calmly, once, and then act on it. Consistency teaches more than speeches.'],
+['People','Curiosity disarms','Asking "what makes you say that?" lowers defences faster than arguing.','People rarely change their minds when pushed, but they often do when asked.'],
+['Money','Pay yourself first','Saving what\'s left at the end of the month rarely works. There\'s never anything left.','Move a fixed amount on payday, automatically, before you can spend it.'],
+['Money','Price your time','Know what an hour of your time is worth. It makes "should I do this myself?" an easy call.','Outsource or automate the jobs that cost you more than they save.'],
+['Money','Small recurring leaks','Subscriptions and daily small buys add up quietly.','Once a month, scan your statement and cancel anything you wouldn\'t sign up for again today.'],
+['Creativity','Quantity breeds quality','The best ideas usually arrive after the obvious ones are out of the way.','Make lots, judge later. Ship ten rough versions rather than polishing one forever.'],
+['Creativity','Steal like a remixer','Nothing is fully original. Mixing two unrelated fields is where fresh ideas come from.','Take a format that works in one place and bring it somewhere it\'s never been.'],
+['Creativity','Constraints spark ideas','A blank page is paralysing. A tight brief is freeing.','Give yourself a limit: ten minutes, three colours, one take. Then make something inside it.']
+].map((a,i)=>({id:'s'+i,tag:a[0],title:a[1],body:[a[2],a[3]]}));
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const GOAL=5;
+let S={stashes:['Favourites'],saved:[],gen:[],mine:[],read:{date:'',ids:[]},streak:{last:'',count:0}};
+let topic='All',openName=null,pending=null,ref=null,saveT=null;
+
+function cards(){return [...S.gen,...S.mine,...SEED]}
+function tags(){return ['All',...new Set(cards().map(c=>c.tag))]}
+function isSaved(id){return S.saved.some(c=>c.id===id)}
+function isRead(id){return S.read.date===today()&&S.read.ids.includes(id)}
+function color(t){return COL[t]||'#2f8f6b'}
+
+function cardHTML(c){
+  const body=(Array.isArray(c.body)?c.body:[c.body]).map(p=>'<p>'+esc(p)+'</p>').join('');
+  return `<article class="card" style="--c:${color(c.tag)}" data-id="${esc(c.id)}">
+    <div class="tag">${esc(c.tag)}${c.mine?' · yours':''}${c.ai?' · new':''}</div>
+    <h3>${esc(c.title)}</h3>${body}
+    <div class="acts">
+      <button class="read ${isRead(c.id)?'on':''}" data-a="read">${isRead(c.id)?'Read ✓':'Mark read'}</button>
+      <button class="save ${isSaved(c.id)?'on':''}" data-a="save">${isSaved(c.id)?'Stashed':'Stash'}</button>
+      <button data-a="copy">Copy</button>
+    </div></article>`;
+}
+function renderChips(){$('chips').innerHTML=tags().map(t=>`<button class="chip" aria-pressed="${t===topic}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+function renderDeck(){
+  const list=cards().filter(c=>topic==='All'||c.tag===topic);
+  $('deck').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No ideas here yet.</div>';
+  $('deck').scrollLeft=0;updPos();
+}
+function updPos(){
+  const d=$('deck'),n=d.querySelectorAll('.card').length;const w=d.querySelector('.card')?.offsetWidth+16||1;
+  $('pos').textContent=(n?Math.min(n,Math.round(d.scrollLeft/w)+1):0)+' / '+n;
+}
+function renderStreak(){
+  const n=S.read.date===today()?S.read.ids.length:0;
+  const alive=S.streak.last===today()||S.streak.last===yesterday();
+  const c=alive?S.streak.count:0;
+  $('streakTxt').textContent=c+' day streak';$('goalTxt').textContent=Math.min(n,GOAL)+' of '+GOAL+' today';
+  $('ringArc').setAttribute('stroke-dasharray',(Math.min(n,GOAL)/GOAL*119.4)+' 120');
+}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderStashes(){
+  $('grid').innerHTML=S.stashes.map(n=>{const k=S.saved.filter(c=>c.stash===n).length;return `<button class="stash" data-s="${esc(n)}"><h3>${esc(n)}</h3><span>${k} idea${k===1?'':'s'}</span></button>`}).join('');
+  $('mkStash').innerHTML=S.stashes.map(n=>`<option>${esc(n)}</option>`).join('');
+  if(openName){
+    $('openTitle').textContent=openName;
+    const l=S.saved.filter(c=>c.stash===openName);
+    $('openList').innerHTML=l.length?l.map(c=>`<div class="mini" data-id="${esc(c.id)}"><div class="tag" style="--c:${color(c.tag)}">${esc(c.tag)}</div><h3>${esc(c.title)}</h3><p>${esc((Array.isArray(c.body)?c.body:[c.body]).join(' '))}</p><div class="acts"><button data-a="copy">Copy</button><button data-a="unsave">Remove</button></div></div>`).join(''):'<div class="empty">Nothing stashed here yet. Tap Stash on any idea.</div>';
+  }
+}
+function all(){renderChips();renderDeck();renderStashes();renderStreak()}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),1800)}
+function find(id){return cards().find(c=>c.id===id)||S.saved.find(c=>c.id===id)}
+
+function persist(){
+  clearTimeout(saveT);saveT=setTimeout(async()=>{
+    try{localStorage.setItem('kernel',JSON.stringify(S))}catch(e){}
+    
+  },600);
+}
+function markRead(id){
+  if(S.read.date!==today())S.read={date:today(),ids:[]};
+  if(S.read.ids.includes(id))return;
+  S.read.ids.push(id);
+  if(S.read.ids.length===GOAL){
+    S.streak.count=(S.streak.last===yesterday()?S.streak.count:0)+1;S.streak.last=today();toast('Daily goal hit. Streak '+S.streak.count+'!');
+  }
+  persist();
+}
+function act(a,id,el){
+  const c=find(id);if(!c)return;
+  if(a==='read'){markRead(id);renderStreak();el.classList.add('on');el.textContent='Read ✓'}
+  if(a==='save'){if(isSaved(id)){S.saved=S.saved.filter(x=>x.id!==id);persist();el.classList.remove('on');el.textContent='Stash';renderStashes();toast('Removed')}else{pending={c,el};openSheet()}}
+  if(a==='copy'){const txt=c.title+'\n\n'+(Array.isArray(c.body)?c.body:[c.body]).join('\n\n');navigator.clipboard?.writeText(txt).then(()=>toast('Copied'),()=>toast('Copy blocked here'))}
+  if(a==='unsave'){S.saved=S.saved.filter(x=>x.id!==id);persist();renderStashes()}
+}
+function openSheet(){$('opts').innerHTML=S.stashes.map(n=>`<button data-s="${esc(n)}">${esc(n)}</button>`).join('');$('sheet').classList.remove('hidden')}
+function stashTo(n){
+  if(!pending)return;const {c,el}=pending;
+  S.saved.push({id:c.id,tag:c.tag,title:c.title,body:c.body,stash:n});
+  markRead(c.id);persist();el.classList.add('on');el.textContent='Stashed';const rb=el.closest('.card')?.querySelector('.read');if(rb){rb.classList.add('on');rb.textContent='Read ✓'}
+  $('sheet').classList.add('hidden');pending=null;renderStashes();renderStreak();toast('Stashed in '+n);
+}
+function addStash(n){n=n.trim().slice(0,40);if(!n)return null;if(!S.stashes.includes(n))S.stashes.push(n);persist();return n}
+
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['explore','stashes','create','settings'].forEach(v=>$(v).classList.toggle('hidden',v!==b.dataset.v));
+  window.scrollTo(0,0);
+});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;topic=b.dataset.t;renderChips();renderDeck()});
+$('deck').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.closest('.card').dataset.id,b)});
+$('openList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)act(b.dataset.a,b.closest('.mini').dataset.id,b)});
+$('deck').addEventListener('scroll',()=>requestAnimationFrame(updPos));
+const step=d=>{const dk=$('deck'),w=dk.querySelector('.card')?.offsetWidth+16||300;dk.scrollTo({left:dk.scrollLeft+d*w,behavior:'smooth'})};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if($('explore').classList.contains('hidden')||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)stashTo(b.dataset.s)});
+$('sheetNew').addEventListener('submit',e=>{e.preventDefault();const n=addStash($('sheetName').value);$('sheetName').value='';if(n)stashTo(n)});
+$('sheetX').onclick=()=>{$('sheet').classList.add('hidden');pending=null};
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').classList.add('hidden');pending=null}});
+$('newStash').addEventListener('submit',e=>{e.preventDefault();addStash($('stashName').value);$('stashName').value='';renderStashes()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.stash');if(!b)return;openName=b.dataset.s;$('stashList').classList.add('hidden');$('stashOpen').classList.remove('hidden');renderStashes()});
+$('backBtn').onclick=()=>{openName=null;$('stashOpen').classList.add('hidden');$('stashList').classList.remove('hidden');renderStashes()};
+$('delStash').onclick=()=>{
+  const b=$('delStash');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete stash'},3000);return}
+  S.stashes=S.stashes.filter(n=>n!==openName);S.saved=S.saved.filter(c=>c.stash!==openName);if(!S.stashes.length)S.stashes=['Favourites'];persist();$('backBtn').onclick();
+};
+$('mkForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c={id:'m'+Date.now(),mine:true,tag:$('mkTag').value.trim()||'Mine',title:$('mkTitle').value.trim(),body:$('mkBody').value.trim().split(/\n\s*\n/)};
+  S.mine.unshift(c);S.saved.push({id:c.id,tag:c.tag,title:c.title,body:c.body,stash:$('mkStash').value||S.stashes[0]});
+  persist();e.target.reset();renderStashes();renderChips();renderDeck();toast('Idea saved');
+});
+
+let KEY='';try{KEY=localStorage.getItem('kernel_key')||''}catch(e){}
+function keyNote(){$('keyNote').textContent=KEY?'Key saved. Make 5 is on.':'No key yet. Everything else works without one.'}
+$('keyForm').addEventListener('submit',e=>{e.preventDefault();KEY=$('keyIn').value.trim();try{localStorage.setItem('kernel_key',KEY)}catch(e){}$('keyIn').value='';keyNote();toast(KEY?'Key saved':'Key removed')});
+keyNote();
+$('genForm').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('genIn').value.trim();if(!t)return;
+  if(!KEY){$('genNote').textContent='Add your API key in Settings to make new ideas.';return}
+  const btn=$('genBtn');btn.disabled=true;btn.textContent='Growing…';$('genNote').textContent='Writing 5 fresh ideas about '+t+'…';
+  try{
+    const prompt=`Write 5 bite-sized personal-growth idea cards about: "${t}".
+Each card: a punchy title (max 7 words), and a body of exactly 2 short paragraphs (each under 35 words) in plain, warm UK English, original wording, practical and specific. No quotes from books, no invented statistics, no author attributions.
+Also give a one-word topic tag (capitalised) for all 5.
+Return JSON only, no other text: {"tag":"Word","cards":[{"title":"...","p1":"...","p2":"..."}]}`;
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+    if(!r.ok)throw {status:r.status};
+    const j=await r.json();const txt=(j.content||[]).map(b=>b.text||'').join('');
+    const out=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+    const tag=String(out?.tag||t).slice(0,20);
+    const fresh=(out?.cards||[]).slice(0,5).filter(c=>c&&c.title).map((c,i)=>({id:'g'+Date.now()+i,ai:true,tag,title:String(c.title).slice(0,80),body:[String(c.p1||''),String(c.p2||'')].filter(Boolean)}));
+    if(!fresh.length)throw {};
+    S.gen=[...fresh,...S.gen].slice(0,60);persist();topic=tag;renderChips();renderDeck();
+    $('genNote').textContent='5 new ideas on '+tag+'. AI-written, so sense-check anything health or money related.';$('genIn').value='';
+  }catch(err){
+    $('genNote').textContent=err?.status===401?'That API key was refused. Check it in Settings.':err?.status===429?'Too many requests. Try again in a minute.':err?.status===400?'Request refused. Your API account may need credit.':'Couldn\'t make ideas just now. Check your signal and try again.';
+  }
+  btn.disabled=false;btn.textContent='Make 5';
+});
+$('expBtn').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kernel-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('impIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v.stashes)throw 0;S=Object.assign(S,v);persist();all();toast('Backup restored')}catch(x){toast('That file isn\'t a Kernel backup')}e.target.value=''};
+try{const l=JSON.parse(localStorage.getItem('kernel')||'null');if(l&&l.stashes)S=Object.assign(S,l)}catch(e){}
+all();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
