@@ -398,7 +398,7 @@ $('impIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v
 try{const l=JSON.parse(localStorage.getItem('kernel')||'null');if(l&&l.stashes)S=Object.assign(S,l)}catch(e){}
 all();
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let _r=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!_r){_r=1;location.reload()}});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let _r=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!_r){_r=1;location.reload()}})}
 }
 </script>
 </body>
