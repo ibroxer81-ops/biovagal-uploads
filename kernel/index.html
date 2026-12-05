@@ -199,6 +199,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="label">From books</div>
     <p class="sub" style="margin:-4px 0 12px">The key ideas from each book in 5 minutes, in our own words.</p>
     <div class="books" id="books"></div>
+    <div class="label">Famous studies</div>
+    <p class="sub" style="margin:-4px 0 12px">The research behind the ideas, including the ones that didn't hold up.</p>
+    <div class="packs" id="studies"></div>
     <div class="label">Picked for you</div>
     <div class="pick" id="pick"></div>
     <div class="label">All collections</div>
@@ -389,7 +392,7 @@ const SEED=[
 ['Creativity','Steal like a remixer','Nothing is fully original. Mixing two unrelated fields is where fresh ideas come from.','Take a format that works in one place and bring it somewhere it\'s never been.'],
 ['Creativity','Constraints spark ideas','A blank page is paralysing. A tight brief is freeing.','Give yourself a limit: ten minutes, three colours, one take. Then make something inside it.']
 ].map((a,i)=>({id:'s'+i,tag:a[0],title:a[1],body:[a[2],a[3]]}));
-Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c',Presence:'#6a5acd',Philosophy:'#4a5d7a'});
+Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c',Presence:'#6a5acd',Philosophy:'#4a5d7a',Studies:'#5a4a8a'});
 const BOOKS=[
 {t:"Atomic Habits",a:"James Clear",tag:"Habits",col:"#d9822b",i:[
 ["Tiny gains compound","Getting 1% better at something barely shows on a given day. Over months and years, those small improvements stack up like interest.","Judge yourself by the direction you're heading, not today's result. A good trend beats a big burst."],
@@ -924,6 +927,42 @@ BOOKS.push(
 ["The unknown feels wrong at first","Dispenza says change feels uncomfortable because the body is used to the old familiar feelings.","Discomfort can be a sign you're changing. Stay with it."]]}
 );
 const BOOK_CARDS=BOOKS.flatMap(b=>{const key=b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');return b.i.map((x,j)=>({id:'b-'+key+'-'+j,tag:b.tag,src:b.t,by:b.a,col:b.col,title:x[0],body:[x[1],x[2]]}))});
+const STUDIES=[
+{t:"Classic psychology experiments",col:"#5a4a8a",i:[
+["Milgram, 1963","Obedience to authority","In Stanley Milgram's experiment, about two-thirds of volunteers kept giving what they believed were electric shocks up to the maximum, simply because a man in a lab coat told them to.","Authority is powerful. When told to do something that feels wrong, ask: would I do this if nobody had told me to?"],
+["Asch, 1951","Going along with the group","Solomon Asch asked people to match line lengths after actors gave obviously wrong answers. Participants went along with the wrong group answer about a third of the time, and most conformed at least once.","When just one other person disagreed with the group, conformity dropped sharply. Be that one voice, and look for it."],
+["Darley & Latané, 1968","The bystander effect","When people thought others could also hear someone having a seizure, they were much slower to help than when they thought they were alone.","In an emergency, point at one person and give them a job: 'You in the blue, call 999.'"],
+["Festinger & Carlsmith, 1959","Cognitive dissonance","People paid $1 to tell someone a dull task was fun later rated it more enjoyable than those paid $20. With little reason to lie, they changed their own belief instead.","We bend beliefs to match what we've done. Watch for justifying a choice just because you made it."],
+["Loftus & Palmer, 1974","Memory can be rewritten","People who watched a car crash gave higher speed estimates when asked how fast the cars 'smashed' rather than 'hit'. Some later remembered broken glass that wasn't there.","Memory rebuilds rather than replays. Be careful how you question others, and humble about what you remember."],
+["Harlow, 1958","Comfort over food","Baby monkeys clung to a soft cloth 'mother' rather than a wire one that gave milk, especially when frightened.","Warmth and comfort are core needs, not extras. Connection matters as much as provision."],
+["Rosenthal & Jacobson, 1968","Expectations shape results","Teachers were told some pupils were about to bloom. Those pupils showed bigger gains, though they'd been picked at random. Later research suggests the effect is real but smaller.","How you see people can nudge how they perform. Expect the best and say so."],
+["Seligman & Maier, 1967","Learned helplessness","Animals that couldn't escape shocks later stopped trying, even when escape was possible. Later work by the same researchers suggests passivity is the default, and learning that you have control is what's learned.","Small wins teach your brain it has control. Stack them when you feel stuck."],
+["Mischel's marshmallow test","Waiting for a bigger reward","Children who waited longer for a second treat tended to have better later outcomes. A larger 2018 replication found a much smaller link, largely explained by family background.","Self-control matters, but so does trust that the reward will really come. Build environments where waiting makes sense."],
+["Zimbardo, 1971","The Stanford prison experiment","Students playing guards in a fake prison became cruel and the study was stopped after six days. Later investigations found guards were coached, so its conclusions are strongly disputed.","Treat dramatic findings with care and look for replications. Situations shape behaviour, but people still make choices."]]},
+{t:"Body, breath and health studies",col:"#2a7f6a",i:[
+["Harvard Study of Adult Development","Relationships keep you well","Running since 1938, this study has found that close relationships are among the strongest predictors of a happy, healthy life.","Invest in your people. Good relationships protect body and mind."],
+["Holt-Lunstad, 2010","Loneliness and lifespan","A review of 148 studies found people with stronger social relationships had about 50% better odds of survival over the study periods.","Connection counts as health care. Call someone today."],
+["Prather, 2015","Short sleep and colds","When exposed to a cold virus, people sleeping under six hours a night were about four times more likely to catch it than those sleeping over seven.","Sleep is part of your immune defence, especially in winter."],
+["Blumenthal, 1999","Exercise and low mood","In older adults with depression, 16 weeks of aerobic exercise worked about as well as an antidepressant in this trial.","Movement is powerful for mood. Don't stop any medication without your doctor, but add exercise."],
+["Bernardi, 2001","Slow breathing rhythms","Reciting the rosary or a yoga mantra slowed breathing to about six breaths a minute and helped sync heart and blood pressure rhythms.","Slow breathing around six a minute is a simple way to calm your system."],
+["Bratman, 2015","Nature calms the mind","A 90-minute walk in nature reduced brooding thoughts and activity in a brain area linked to rumination, compared with an urban walk.","When your head's spinning, get to green space and walk."],
+["Paluch, 2022","How many steps?","A large review found the risk of dying earlier fell as daily steps rose, levelling off at about 6,000 to 8,000 for over-60s and 8,000 to 10,000 for younger adults.","You don't need a perfect 10,000. Just keep adding steps."],
+["Crum & Langer, 2007","Mindset changes the body","Hotel cleaners told their work met exercise guidelines lost a little weight and had lower blood pressure four weeks later, without reporting changes in behaviour.","How you think about what you do may change its effects. Notice the movement you already get."],
+["Kaptchuk, 2010","Honest placebos","Patients with IBS who knowingly took placebo pills still reported better symptom relief than those who took nothing.","Rituals of care have real effects. Build calming routines you believe in."],
+["Emmons & McCullough, 2003","Gratitude lists","People who wrote weekly about things they were grateful for felt more optimistic and exercised more than those listing hassles.","Write three good things each week. It shifts what your mind looks for."]]},
+{t:"Mind, habits and success studies",col:"#a35a2a",i:[
+["Lally, 2010","How long habits take","Forming a simple habit took an average of 66 days, ranging from 18 to 254. Missing a single day didn't derail the process.","Give a new habit two months, and don't panic about one missed day."],
+["Milne, Orbell & Sheeran, 2002","Plan when and where","People who wrote down exactly when and where they'd exercise were far more likely to do it, 91% versus around 35 to 38% in the other groups.","Write: 'I will [habit] at [time] in [place].' It's one of the best-backed tricks there is."],
+["The goal study that never was","A famous myth","The story of a 1950s Yale or Harvard study where the 3% who wrote goals out-earned everyone else appears to be a myth. A later study by Gail Matthews found writing goals and sharing progress did help.","Write your goals down and tell someone you trust how you're getting on."],
+["Ego depletion","Willpower as a battery?","Early studies suggested willpower runs out like fuel. A large multi-lab replication in 2016 found little or no effect.","Don't assume your willpower is spent. Beliefs about willpower may matter more."],
+["Power posing","Stand tall, but don't overclaim","A 2010 study said two minutes of expansive poses changed hormones. Later research didn't confirm the hormone effect, though it may make people feel a bit more confident.","Stand tall if it helps you feel good, but don't expect it to change your body chemistry."],
+["Ericsson, 1993","Deliberate practice","Top violinists had spent far more hours in focused, effortful practice. Later reviews show practice matters but explains only part of the difference in skill.","Practise with focus on weak spots. Hours alone aren't enough."],
+["Ophir, Nass & Wagner, 2009","Multitasking costs","Heavy media multitaskers were worse at filtering out distractions than light multitaskers.","Do one thing at a time. Your focus gets better with practice."],
+["Ward, 2017","Brain drain","Having your phone on the desk, even switched off, reduced available mental capacity compared with leaving it in another room.","For focused work, put the phone in another room, not just face down."],
+["Dai, Milkman & Riis, 2014","The fresh start effect","People are more likely to start new goals after landmarks like a Monday, a new month or a birthday.","Use the next fresh start to launch a habit, but don't wait too long for one."],
+["Brickman, 1978","Happiness adapts","Lottery winners weren't much happier than others some time later. We get used to good things quickly.","Chase meaning and growth rather than one big win. Savour the good things you already have."]]}
+];
+const STUDY_CARDS=STUDIES.flatMap(s=>{const key=s.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');return s.i.map((x,j)=>({id:'s-'+key+'-'+j,tag:'Studies',study:true,set:s.t,col:s.col,src:x[0],title:x[1],body:[x[2],x[3]]}))});
 const PACK={Gym:'German Volume Training basics',Bashar:'The excitement formula','Chase Hughes':'Reading people like a pro',Somatic:'Back into your body','Nervous system':'Your nervous system, explained',Narcissism:'Spotting narcissistic patterns',Mindset:'Small shifts, big mindset',Productivity:'Get the right things done',Calm:'Calm on demand',Habits:'Habits that stick',Body:'Strong body basics',People:'Better with people',Money:'Money habits that stick',Creativity:'Make more stuff'};
 const PAL=['#2f8f6b','#3b6fd8','#c2417f','#d9822b','#1f8a8a','#8a3fa0','#c2414b','#2a7fb0','#6a8f1f'];
 const I={
@@ -951,18 +990,19 @@ if(S.read.date&&!S.log[S.read.date])S.log[S.read.date]=S.read.ids.length;
 
 let saveT=null,openName=null,pending=null,speaking=null,view='home';
 function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('kernel',JSON.stringify(S))}catch(e){}},400)}
-function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS]}
+function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS,...STUDY_CARDS]}
 function find(id){return cards().find(c=>c.id===id)||S.saved.find(c=>c.id===id)}
 function color(t){return COL[t]||PAL[hash(t)%PAL.length]}
 function packTitle(t){return PACK[t]||t+' ideas'}
-function srcOf(c){return c.by?c.src+' · '+c.by:(c.src||packTitle(c.tag))}
+function srcOf(c){return c.study?c.src:c.by?c.src+' · '+c.by:(c.src||packTitle(c.tag))}
 function cc(c){return c.col||color(c.tag)}
 function isSaved(id){return S.saved.some(c=>c.id===id)}
 function isLiked(id){return S.liked.includes(id)}
 function isSeen(id){return S.seen.includes(id)}
 function todayCount(){return S.read.date===today()?S.read.ids.length:0}
 function streakNow(){return (S.streak.last===today()||S.streak.last===yesterday())?S.streak.count:0}
-function packs(){const m=new Map();for(const c of cards()){if(c.by)continue;if(!m.has(c.tag))m.set(c.tag,[]);m.get(c.tag).push(c)}return [...m].map(([tag,items])=>({tag,title:packTitle(tag),items}))}
+function packs(){const m=new Map();for(const c of cards()){if(c.by||c.study)continue;if(!m.has(c.tag))m.set(c.tag,[]);m.get(c.tag).push(c)}return [...m].map(([tag,items])=>({tag,title:packTitle(tag),items}))}
+function studyPacks(){return STUDIES.map(s=>({title:s.t,col:s.col,items:STUDY_CARDS.filter(c=>c.set===s.t)}))}
 function bookPacks(){const m=new Map();for(const c of cards()){if(!c.by)continue;if(!m.has(c.src))m.set(c.src,{title:c.src,author:c.by,col:cc(c),items:[]});m.get(c.src).items.push(c)}return [...m.values()]}
 function shuffle(a,seed){a=[...a];let s=seed||1;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2000)}
@@ -971,7 +1011,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden'
 function slideHTML(c){
   const b=bodyOf(c);
   return `<section class="slide" data-id="${esc(c.id)}"><article class="idea" style="--c:${cc(c)}">
-    <div class="src"><i>${esc(c.tag)}</i><span>${c.by?'📖 ':''}${esc(srcOf(c))}${c.mine?' · yours':''}${c.ai?' · AI':''}</span></div>
+    <div class="src"><i>${esc(c.tag)}</i><span>${c.by?'📖 ':''}${c.study?'🔬 ':''}${esc(srcOf(c))}${c.mine?' · yours':''}${c.ai?' · AI':''}</span></div>
     <h3>${esc(c.title)}</h3>
     ${b.map((p,i)=>`<p${i===b.length-1&&b.length>1?' class="k"':''}>${esc(p)}</p>`).join('')}
     <div class="rail">
@@ -1112,6 +1152,7 @@ function renderExplore(){
   const bp=bookPacks(),done=b=>b.items.every(c=>isSeen(c.id));
   const bs=[...bp.filter(b=>!done(b)&&S.topics.some(t=>b.items[0].tag===t)),...bp.filter(b=>!done(b)&&!S.topics.some(t=>b.items[0].tag===t)),...bp.filter(done)];
   $('books').innerHTML=bs.map(b=>{const k=b.items.filter(c=>isSeen(c.id)).length,n=b.items.length;return `<button class="book" style="--c:${b.col}" data-book="${esc(b.title)}"><span class="bt">${esc(b.title)}</span><span class="ba">${esc(b.author)}</span><span class="bm">${k===n?'Finished ✓':n+' ideas'+(k?' · '+k+' read':'')}</span><span class="bar"><b style="width:${k/n*100}%"></b></span></button>`}).join('');
+  $('studies').innerHTML=studyPacks().map(s=>{const k=s.items.filter(c=>isSeen(c.id)).length,n=s.items.length;return `<button class="pack" style="--c:${s.col}" data-set="${esc(s.title)}"><small>🔬 Studies</small><h3>${esc(s.title)}</h3><div class="meta">${n} studies · ${k===n?'Finished ✓':k?k+' read':'7 min'}</div><div class="bar"><b style="width:${k/n*100}%"></b></div></button>`}).join('');
   $('tagList').innerHTML=ps.map(p=>`<option value="${esc(p.tag)}">`).join('');
 }
 function miniHTML(c,extra=''){return `<div class="mini" role="button" tabindex="0" style="--c:${cc(c)}" data-id="${esc(c.id)}"><div class="t">${esc(c.by?c.src:c.tag)}${isSeen(c.id)?' · ✓':''}</div><h3>${esc(c.title)}</h3><p>${esc(bodyOf(c).join(' '))}</p>${extra}</div>`}
@@ -1124,7 +1165,7 @@ $('q').addEventListener('input',()=>{
   $('results').innerHTML=`<div class="label">${results.length} result${results.length===1?'':'s'}</div>`+(results.length?results.map(c=>miniHTML(c)).join(''):'<div class="empty">Nothing yet. Try Make 5 with that topic.</div>');
 });
 $('results').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openReader(results,results.findIndex(c=>c.id===m.dataset.id),'Search: '+$('q').value.trim())});
-document.addEventListener('click',e=>{const bk=e.target.closest('[data-book]');if(bk){const b=bookPacks().find(x=>x.title===bk.dataset.book);if(b){const f=b.items.findIndex(c=>!isSeen(c.id));openReader(b.items,f<0?0:f,b.title+' · '+b.author)}return}const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
+document.addEventListener('click',e=>{const st=e.target.closest('[data-set]');if(st){const s=studyPacks().find(x=>x.title===st.dataset.set);if(s){const f=s.items.findIndex(c=>!isSeen(c.id));openReader(s.items,f<0?0:f,s.title)}return}const bk=e.target.closest('[data-book]');if(bk){const b=bookPacks().find(x=>x.title===bk.dataset.book);if(b){const f=b.items.findIndex(c=>!isSeen(c.id));openReader(b.items,f<0?0:f,b.title+' · '+b.author)}return}const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
 
 /* ---------- stashes ---------- */
 function stashItems(n){return n==='__liked'?S.liked.map(find).filter(Boolean):S.saved.filter(c=>c.stash===n)}
@@ -1155,7 +1196,7 @@ $('delStash').onclick=()=>{
 $('newStash').addEventListener('submit',e=>{e.preventDefault();addStash($('stashName').value);$('stashName').value='';renderStashes()});
 
 /* ---------- me ---------- */
-function topicChips(sel){return [...new Set([...SEED,...BOOK_CARDS].map(c=>c.tag))].map(t=>`<button class="chip" style="--c:${color(t)}" data-topic="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}
+function topicChips(sel){return [...new Set([...SEED,...BOOK_CARDS,...STUDY_CARDS].map(c=>c.tag))].map(t=>`<button class="chip" style="--c:${color(t)}" data-topic="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}
 function renderMe(){
   $('stStreak').textContent=streakNow();$('stRead').textContent=S.seen.length;$('stSaved').textContent=S.saved.length;
   $('todayTxt').textContent=Math.min(todayCount(),S.goal)+' of '+S.goal+' ideas today'+(todayCount()>=S.goal?' ✓':'');
