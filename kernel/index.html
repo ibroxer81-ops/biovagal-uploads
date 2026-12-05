@@ -389,7 +389,7 @@ const SEED=[
 ['Creativity','Steal like a remixer','Nothing is fully original. Mixing two unrelated fields is where fresh ideas come from.','Take a format that works in one place and bring it somewhere it\'s never been.'],
 ['Creativity','Constraints spark ideas','A blank page is paralysing. A tight brief is freeing.','Give yourself a limit: ten minutes, three colours, one take. Then make something inside it.']
 ].map((a,i)=>({id:'s'+i,tag:a[0],title:a[1],body:[a[2],a[3]]}));
-Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c'});
+Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c',Presence:'#6a5acd'});
 const BOOKS=[
 {t:"Atomic Habits",a:"James Clear",tag:"Habits",col:"#d9822b",i:[
 ["Tiny gains compound","Getting 1% better at something barely shows on a given day. Over months and years, those small improvements stack up like interest.","Judge yourself by the direction you're heading, not today's result. A good trend beats a big burst."],
@@ -452,12 +452,32 @@ const BOOKS=[
 ["Losses hurt more","A loss feels roughly twice as strong as an equal gain. It makes people too cautious, or hold losers too long.","When a decision is driven by fear of losing, imagine you were starting fresh today."],
 ["Anchors pull you","The first number you hear shapes your estimate, even when it's random.","In negotiations, put a number down first. When someone else anchors you, deliberately reset."],
 ["Peaks and endings","We remember experiences mostly by their most intense moment and how they ended, not by how long they lasted.","Finish things well, whether a workout, a date or a meeting. The ending colours the whole memory."]]},
-{t:"The Power of Now",a:"Eckhart Tolle",tag:"Calm",col:"#6a5acd",i:[
+{t:"The Power of Now",a:"Eckhart Tolle",tag:"Presence",col:"#6a5acd",i:[
 ["You are not your thoughts","Tolle's core idea is that you can notice your thinking. The part of you that watches is not the thought.","Spend a minute just watching thoughts come and go, like cars passing. Notice the space between them."],
 ["Life only happens now","Most worry lives in the future and most regret in the past. The present moment is the only place you can act.","When your mind spirals, come back to your breath and what's in front of you right now."],
 ["The pain-body","Tolle describes old emotional pain gathering into something that flares up and feeds on drama and negative thinking.","When a reaction feels far too big for the moment, it's often old pain. Watch it rather than act from it."],
 ["Accept, then act","Accepting what is doesn't mean giving up. It means stopping the inner fight with reality first.","Say yes to this moment as it is. Then decide clearly what you'll do about it."],
-["Feel the inner body","Putting your attention into the feeling of aliveness in your hands or chest pulls you out of your head.","Close your eyes and feel your hands from the inside for a minute. It's a quick way to land in the present."]]},
+["Feel the inner body","Putting your attention into the feeling of aliveness in your hands or chest pulls you out of your head.","Close your eyes and feel your hands from the inside for a minute. It's a quick way to land in the present."],
+["Clock time, not mind time","Tolle separates clock time, which you need for plans and appointments, from psychological time: living in your head in the past or future.","Use the clock for practical things, then come straight back. Plan, but don't live in the plan."],
+["Stop waiting","Much of life is spent waiting: for the weekend, the next thing, the better job. Tolle sees waiting as a state of mind that skips the present.","Next time you catch yourself waiting, drop it. Be fully where you are, even in a queue."],
+["Three honest options","When a situation feels unbearable, Tolle says you can leave it, change it, or accept it completely. Anything else is self-made suffering.","Pick one of the three and own it. Complaining while staying is the only option that doesn't work."],
+["Relationships as practice","Tolle treats relationships as a place to practise presence rather than a source of completion.","When your partner pushes your buttons, watch the reaction instead of acting it out. Presence changes the dynamic."],
+["Breath as an anchor","Conscious breathing is one of the simplest ways Tolle offers to step out of thinking and into the present.","Take one breath and feel it fully, in and out. That single breath is a pause in the mind."]]},
+{t:"A New Earth",a:"Eckhart Tolle",tag:"Presence",col:"#4a5fb8",i:[
+["What the ego is","Tolle describes the ego as identifying with thoughts, things and roles: the story of 'me and mine'.","Notice when you defend your image as if your life depended on it. That's the ego, not you."],
+["Things can't fill you","The ego always wants more: more stuff, more status, more praise. Each new thing satisfies briefly, then the wanting returns.","Enjoy things without making them who you are. Watch the pull of 'I'll be happy when...'."],
+["The need to be right","Complaining, resentment and needing to win arguments all feed the ego, because they make 'me' right and someone else wrong.","Next time, try letting someone else be right. Notice nothing is lost, and something in you relaxes."],
+["Roles without becoming them","People play roles, like boss, victim, helper or tough guy. Tolle says trouble starts when we think the role is who we are.","Do your role well, but drop it when it's not needed. Meet people as people."],
+["The pain-body wakes up","Old emotional pain can flare up when something triggers it, then look for more drama to feed on.","Spot the signs early: a sudden heaviness or urge to start a row. Watching it stops it taking over."],
+["Inner purpose first","Tolle says your main purpose is inner: to be present and awake. What you do in the world is a secondary, outer purpose.","Whatever you're doing, ask: am I here for this? Being present makes ordinary tasks meaningful."],
+["Acceptance, enjoyment, enthusiasm","He names three ways of doing things from presence: accepting what you have to do, enjoying it, or doing it with enthusiasm towards a goal.","If you can't do something in one of these three ways, ask whether you need to do it at all."],
+["Notice the space","Tolle points to the silence around sounds and the space around objects as a way into stillness.","Listen for the quiet behind the noise for a few seconds. That quiet is always there."]]},
+{t:"Stillness Speaks",a:"Eckhart Tolle",tag:"Presence",col:"#5d6f7a",i:[
+["Listen to the silence","Tolle suggests noticing the silence between and behind sounds. Attending to it brings stillness inside you too.","Pause and listen for ten seconds. Don't name the sounds; just notice the quiet they come out of."],
+["Learn from nature","A tree or a flower is simply itself, with no worry about the future. Looking at nature without labels can bring you into the present.","Look at a plant or the sky without naming or judging it. Let it slow you down."],
+["See people without labels","We often see the label in our head, not the person in front of us.","Next conversation, try to really look and listen, as if meeting them for the first time."],
+["An inner yes","Tolle describes surrender as an inner yes to what is, not weakness or giving up.","Say 'this is how it is right now' to a hard moment. From there, act if action is needed."],
+["Everything ends","Forms come and go: moods, situations, bodies, years. Seeing this loosens our grip and our fear.","When something ends, let it. What was real in you doesn't end with it."]]},
 {t:"Can't Hurt Me",a:"David Goggins",tag:"Mindset",col:"#4a4a4a",i:[
 ["The 40% rule","Goggins argues that when your mind says you're done, you've usually only used about 40% of what you've got.","Next time you want to quit a set or a run, go a little further. Your limit is often further than it feels."],
 ["The cookie jar","He remembers past hard things he's overcome and uses them as fuel when things get tough.","Write down your toughest wins. When you're struggling, read them and remember what you've already survived."],
