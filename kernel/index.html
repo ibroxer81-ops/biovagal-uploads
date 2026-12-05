@@ -389,7 +389,7 @@ const SEED=[
 ['Creativity','Steal like a remixer','Nothing is fully original. Mixing two unrelated fields is where fresh ideas come from.','Take a format that works in one place and bring it somewhere it\'s never been.'],
 ['Creativity','Constraints spark ideas','A blank page is paralysing. A tight brief is freeing.','Give yourself a limit: ten minutes, three colours, one take. Then make something inside it.']
 ].map((a,i)=>({id:'s'+i,tag:a[0],title:a[1],body:[a[2],a[3]]}));
-Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c',Presence:'#6a5acd'});
+Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c',Presence:'#6a5acd',Philosophy:'#4a5d7a'});
 const BOOKS=[
 {t:"Atomic Habits",a:"James Clear",tag:"Habits",col:"#d9822b",i:[
 ["Tiny gains compound","Getting 1% better at something barely shows on a given day. Over months and years, those small improvements stack up like interest.","Judge yourself by the direction you're heading, not today's result. A good trend beats a big burst."],
@@ -735,6 +735,61 @@ BOOKS.push(
 ["Change makes enemies","Introducing a new order is the hardest thing, he wrote: those who did well before oppose you, and supporters are only lukewarm.","Expect pushback when you change things. Win small, visible results to bring people round."],
 ["No choice is perfectly safe","He argued that wisdom lies in knowing the risks of each option and choosing the least bad.","Stop waiting for a risk-free option. Weigh the downsides and pick the one you can live with."],
 ["Judged by your circle","Machiavelli said the first way to judge a ruler's intelligence is to look at the people around him.","Look at the five people you spend most time with. Others are judging you by them too."]]},
+{t:"Letters from a Stoic",a:"Seneca",tag:"Stoicism",col:"#7a5a3a",i:[
+["Time is all you truly own","Seneca opens by urging his friend to claim back his time. Everything else is borrowed; time is ours, yet we let it slip away.","Notice where your hours really go this week. Take one back for what matters."],
+["Read deeply, not widely","He warns that skipping between endless books is like a traveller who has many hosts but no friends.","Pick a few great books and reread them, rather than skimming everything."],
+["Practise poverty","Seneca suggests spending a few days on the plainest food and rough clothes, then asking: is this what I was afraid of?","Try a day of simple living. Fear of losing comfort shrinks when you've practised without it."],
+["Avoid the crowd","He wrote that he came back from crowds more greedy, ambitious and cruel.","Be careful what you soak up. Choose company and content that make you better."],
+["Choose a guardian","Seneca advises picking someone you admire and acting as if they were watching you.","Imagine your role model seeing what you're about to do. Would they nod?"],
+["We suffer in imagination","Seneca noted that we're frightened more often than we're hurt, and suffer more in our heads than in reality.","When dreading something, ask what is actually happening right now."],
+["Travel won't cure you","Someone complained that travel didn't help his low mood. Seneca replied that he took himself everywhere he went.","Change what's inside before changing where you are."],
+["Be a friend to have one","Seneca says to judge carefully before trusting someone, then trust them fully.","Take time choosing close friends. Once chosen, hold nothing back."],
+["Make each day complete","He encouraged treating each day as a whole life, lived fully and well.","At night, ask if today could stand on its own as a good life. Then rest."],
+["Practise for death","Seneca wrote that learning how to die frees you from being a slave to fear.","Reflect on your mortality now and then. It makes small fears look small."]]},
+{t:"On the Shortness of Life",a:"Seneca",tag:"Stoicism",col:"#8a6a42",i:[
+["Life isn't short, we waste it","Seneca's main point: we have plenty of time, but much of it is wasted.","Track a day honestly. Where did the time actually go?"],
+["We guard money, not time","People protect their property fiercely, yet let anyone take their time.","Treat time like money. Don't hand it out to every request."],
+["Busy isn't living","Seneca says the busiest people are often the furthest from really living.","Ask whether your busyness serves your life or just fills it."],
+["Stop postponing life","He criticises people who plan to start living once they've retired, as if they're sure to get there.","Do one thing you're saving for 'someday' this month."],
+["Make friends with great minds","Seneca says those who study wisdom gain all the ages that came before them.","Spend some time each day with the best thinkers in books. It adds lifetimes to yours."],
+["Don't lend yourself out","Many people, he wrote, belong to everyone but themselves.","Keep some time each day that belongs only to you."],
+["The present is brief","Seneca points out that the present moment is short, the future uncertain, and only the past is fixed.","Use the present well. It's the only part you can act in."],
+["Existing isn't living","He says someone with grey hair hasn't necessarily lived long. They may have just existed long.","Count your life in moments that mattered, not years."],
+["Count who took your years","Seneca asks people to work out how much of their life went to creditors, arguments, flattery and pointless errands.","Spot your biggest time thieves and cut one."],
+["Leisure with purpose","For Seneca, real leisure is time spent growing in wisdom, not idleness.","Use downtime to learn or reflect, not just to scroll."]]},
+{t:"Enchiridion",a:"Epictetus",tag:"Stoicism",col:"#5e5040",i:[
+["What's up to you","Epictetus, a former slave, begins by splitting the world in two: what's up to us, like our judgements and choices, and what isn't, like our body, reputation and property.","Put your energy only into what's up to you. The rest, accept."],
+["Judgements, not things","People are disturbed not by things but by their views about them.","When upset, ask: what belief am I adding to this?"],
+["Know what things are","Epictetus says to remind yourself of the nature of what you love: a cup can break, people are mortal.","Appreciate people and things fully, knowing they won't last forever."],
+["Given back, not lost","Never say you lost something. Say you gave it back.","When something's taken from you, think of it as returned. It was only on loan."],
+["Play your role well","Life is like a play: you didn't choose your role, but you can play it well.","Whatever your part today, parent, worker or friend, do it with excellence."],
+["Want what happens","Don't wish for things to happen as you want; want them to happen as they do, and life will go well.","Practise saying 'okay, this is what's happening' and work from there."],
+["Be willing to look foolish","If you want to improve, accept seeming foolish to others about outside things.","Do the right thing even if it looks odd to others."],
+["Live it, don't preach it","Epictetus advises not to lecture about philosophy, but to show it in how you eat, act and live.","Let your behaviour do the talking."],
+["Think it through first","Before taking something on, consider what comes before and after it, like an athlete counting the cost of the training.","Before you commit, picture the whole road, not just the finish."],
+["Insults are your choice","Someone can only harm you if you judge that you're harmed.","When criticised, ask if it's true. If not, it's their error, not your injury."]]},
+{t:"The Republic",a:"Plato",tag:"Philosophy",col:"#4a5d7a",i:[
+["The cave","Plato pictures prisoners chained in a cave, mistaking shadows on the wall for reality. One escapes and sees the real world in the sunlight.","Question what you take for granted. What shadows might you be mistaking for the real thing?"],
+["Coming back to the cave","The freed prisoner returns to tell the others, and they mock him and resist the truth.","Expect resistance when sharing new ideas. People get attached to their shadows."],
+["Three parts of the soul","Plato describes the soul as reason, spirit and appetite. A good life has reason in charge.","When cravings or anger pull at you, let reason make the call."],
+["Justice as inner harmony","For Plato, justice in a person is each part of the soul doing its own job in balance.","Look after mind, heart and body, and don't let any one run the show."],
+["The ring of Gyges","Plato asks: if you had a ring that made you invisible, would you still act justly?","Your character is how you act when no one can see."],
+["Education shapes the soul","Plato saw training both body and mind, through exercise and the arts, as forming good character.","Feed your mind as well as training your body. Both shape who you become."],
+["The ship of state","He compares a state to a ship whose crew fight over the wheel while ignoring the skilled navigator.","Let people with real knowledge steer, not just the loudest."],
+["Philosopher rulers","Plato argued that those who love wisdom and not power should lead.","Be wary of anyone who wants power too much."],
+["Appearance and reality","Plato separates the world we see, which changes, from deeper unchanging truths he called the Forms.","Look beneath surfaces for the principle underneath."],
+["Choose your life well","The Republic ends with the myth of Er, where souls choose their next lives, and many choose badly out of habit or greed.","Choose with wisdom, not habit. Your choices make your life."]]},
+{t:"The Apology",a:"Plato",tag:"Philosophy",col:"#5a6d8a",i:[
+["The examined life","At his trial, Socrates says the unexamined life is not worth living.","Spend a few minutes each day reflecting on how you're living and why."],
+["Knowing you don't know","Told he was the wisest man, Socrates concluded his wisdom was knowing that he didn't know.","Admit what you don't know. It's the start of real learning."],
+["The gadfly","Socrates called himself a gadfly, stinging Athens awake with questions.","Value the people who ask awkward questions. They keep you sharp."],
+["Fear of death","He argued that fearing death is pretending to know it's bad, when no one knows.","Don't let fear of the unknown stop you living fully."],
+["Care for the soul","Socrates urged people to care less about money and reputation and more about the state of their soul.","Measure your day by who you were, not just what you earned."],
+["Stand by your principles","Socrates refused unjust orders, even when it put him in danger.","Hold your line when it matters, even if the crowd disagrees."],
+["A good person can't be truly harmed","Socrates claimed nothing can truly harm a good person, in life or death.","Focus on being good. Outer losses can't touch that."],
+["The inner voice","Socrates spoke of an inner sign that warned him when he was about to do wrong.","Listen to the quiet 'no' inside you before acting."],
+["Dignity over begging","He refused to beg the jury or parade his family for sympathy.","Make your case honestly and keep your dignity, whatever the outcome."],
+["Calm at the end","Facing death, Socrates said he goes to die and they go to live, and only the god knows which is better.","Meet hard endings with calm. Peace comes from having lived by what you believe."]]},
 {t:"The Wim Hof Method",a:"Wim Hof",tag:"Breathwork",col:"#1c7fb8",i:[
 ["Three pillars","Wim Hof builds his method on three things: breathing, cold exposure and commitment, meaning focus and mindset.","Each works on its own, but he says they're strongest combined and done daily."],
 ["The breathing round","Take around 30 to 40 deep breaths, fully in and loosely out. After the last, breathe out and hold for as long as is comfortable.","Then breathe in fully and hold for about 15 seconds. That's one round. Most people do three or four."],
