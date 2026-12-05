@@ -125,6 +125,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini .row{margin-top:10px}
 .mini .row button{min-height:38px;font-size:14px}
 
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:10px}
+.book{aspect-ratio:2/3;display:flex;flex-direction:column;text-align:left;color:#fff;padding:12px 10px 10px 16px;border-radius:4px 12px 12px 4px;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#040806));box-shadow:inset 7px 0 0 #00000038,0 8px 18px -10px #0008;font-weight:600}
+.book .bt{font-family:Fraunces,Georgia,serif;font-size:15px;line-height:1.15;font-weight:700}
+.book .ba{font-size:12px;opacity:.85;margin-top:6px;font-weight:500}
+.book .bm{font-size:12px;opacity:.9;margin-top:auto}
+.book .bar{display:block}
 /* stashes */
 .stashes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
 .stash{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;min-height:120px;display:flex;flex-direction:column;gap:4px}
@@ -186,9 +192,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div id="browse">
     <div class="box">
       <h3>Grow new ideas</h3>
-      <p id="genNote">Type any topic and get 5 fresh idea cards on it.</p>
+      <p id="genNote">Type any topic or book and get 5 fresh idea cards on it.</p>
+      <div class="seg" id="genMode" style="margin-top:12px"><button type="button" data-m="topic" aria-pressed="true">A topic</button><button type="button" data-m="book" aria-pressed="false">A book</button></div>
       <form class="gen" id="genForm"><input id="genIn" placeholder="e.g. stoicism, sleep, sales" aria-label="Topic for new ideas"><button class="primary" id="genBtn">Make 5</button></form>
     </div>
+    <div class="label">From books</div>
+    <p class="sub" style="margin:-4px 0 12px">The key ideas from each book in 5 minutes, in our own words.</p>
+    <div class="books" id="books"></div>
     <div class="label">Picked for you</div>
     <div class="pick" id="pick"></div>
     <div class="label">All collections</div>
@@ -379,7 +389,125 @@ const SEED=[
 ['Creativity','Steal like a remixer','Nothing is fully original. Mixing two unrelated fields is where fresh ideas come from.','Take a format that works in one place and bring it somewhere it\'s never been.'],
 ['Creativity','Constraints spark ideas','A blank page is paralysing. A tight brief is freeing.','Give yourself a limit: ten minutes, three colours, one take. Then make something inside it.']
 ].map((a,i)=>({id:'s'+i,tag:a[0],title:a[1],body:[a[2],a[3]]}));
-Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd'});
+Object.assign(COL,{Gym:'#d14b2a',Bashar:'#9b4fc4','Chase Hughes':'#2f5fb8',Calm:'#6a5acd',Stoicism:'#6b5b45',Breathwork:'#2a7fb0',Sleep:'#304a8c'});
+const BOOKS=[
+{t:"Atomic Habits",a:"James Clear",tag:"Habits",col:"#d9822b",i:[
+["Tiny gains compound","Getting 1% better at something barely shows on a given day. Over months and years, those small improvements stack up like interest.","Judge yourself by the direction you're heading, not today's result. A good trend beats a big burst."],
+["Fix the system, not the goal","Clear argues that winners and losers often share the same goals. What separates them is the process they repeat every day.","Set the goal once, then pour your effort into the daily system. When things get hard, you fall back to the level of your system."],
+["Every action is a vote","Habits stick best when they're tied to who you believe you are. Each time you act, you cast a vote for a type of person.","Decide the identity first, like 'I'm someone who trains', then win small votes for it every day."],
+["The four laws","To build a habit, make it obvious, attractive, easy and satisfying. To break one, flip them: invisible, unattractive, hard and unsatisfying.","Pick one habit and check it against all four laws. The weak law is usually where it breaks."],
+["The two-minute rule","Shrink any new habit to a version you can do in two minutes: one page, one push-up, shoes on.","Master showing up before you worry about doing more. A habit has to exist before it can grow."]]},
+{t:"The Body Keeps the Score",a:"Bessel van der Kolk",tag:"Somatic",col:"#b0602a",i:[
+["Trauma lives in the body","Van der Kolk's central idea is that trauma isn't only a memory. It changes how the body and brain react, as if the danger is still happening.","That's why talking alone often isn't enough. Healing usually needs the body to feel safe again too."],
+["An alarm stuck on","After trauma, the brain's threat detector can fire too easily, while the parts that judge whether a threat is real go quieter.","Jumpiness and overreactions aren't weakness. They're a system tuned for danger, and it can be retuned."],
+["When words go offline","Under extreme stress, the brain areas that turn experience into words can shut down. That's why trauma is often hard to describe.","You don't need a neat story to heal. Movement, art, rhythm and body-based work can reach what words can't."],
+["Rhythm and moving together","The book describes yoga, theatre, music and group movement helping people feel at home in their bodies again.","Find something that puts you in rhythm, ideally with other people. Being in sync with others tells the body it's safe."],
+["Healing happens with people","Feeling truly seen and supported by safe people is, for van der Kolk, the foundation of recovery.","Lean on people who feel steady. For deep trauma, a therapist trained in trauma work is the safest guide."]]},
+{t:"Breath",a:"James Nestor",tag:"Breathwork",col:"#2a7fb0",i:[
+["Breathe through your nose","Nestor spent ten days with his nose plugged as an experiment. His snoring, sleep and blood pressure all got worse.","The nose filters, warms and slows the air. Make it your default, day and night."],
+["Breathe less, not more","Many people overbreathe. Carbon dioxide isn't just waste: the body needs enough of it to release oxygen into the tissues.","Aim for light, quiet, slow breaths rather than big gulps of air."],
+["Slow it right down","Nestor highlights a pace of roughly five and a half seconds in and five and a half out, about five or six breaths a minute.","Try it for five minutes, in and out through the nose. Most people feel calmer and clearer."],
+["Empty the lungs","A full exhale makes room for a better inhale. Stale air left in the lungs makes breathing work harder.","At the end of a breath, gently squeeze out a little more. Then let the next breath come in by itself."],
+["Chew more","Nestor links soft modern diets to smaller jaws and narrower airways, which make good breathing harder.","Choose foods that need real chewing. It's a small habit that supports your face and airway."]]},
+{t:"Meditations",a:"Marcus Aurelius",tag:"Stoicism",col:"#6b5b45",i:[
+["It's your judgement that hurts","Marcus kept reminding himself that events don't disturb us. Our opinions about them do.","Next time something stings, separate what happened from the story you added. Drop the story and much of the hurt goes with it."],
+["Expect difficult people","He began his days expecting to meet rude, ungrateful and selfish people, and reminded himself they act out of ignorance.","Expecting it takes the shock away. You can stay calm and still not let them change who you are."],
+["The obstacle becomes the way","Whatever blocks your path can become the path itself. Every setback is a chance to practise patience, courage or skill.","Ask: what virtue does this problem let me practise? Then use it."],
+["Everything passes","Emperors, empires and everyone who knew them are gone. Marcus used this thought to keep himself humble and focused.","Remembering that time is short isn't gloomy. It makes today's choices matter more."],
+["Get up and do your work","On mornings he wanted to stay in bed, he asked whether he was made for comfort or to do the work of a human being.","When motivation dips, remember what you're for. Then do the next useful thing."]]},
+{t:"Man's Search for Meaning",a:"Viktor Frankl",tag:"Mindset",col:"#2f8f6b",i:[
+["The last freedom","Frankl survived Nazi camps and saw that even when everything is taken, one freedom remains: choosing your attitude.","You can't always choose what happens. You can always choose how you meet it."],
+["Meaning over pleasure","Frankl believed people are driven most deeply by a search for meaning, not by pleasure or power.","When life feels empty, ask what it's asking of you, not what you can get from it."],
+["Three roads to meaning","He found meaning through work or creating something, through love and experience, and through the attitude we take to suffering we can't avoid.","Check which road is open to you today: something to make, someone to love, or something to bear well."],
+["A reason to keep going","In the camps, Frankl saw that people with something to live for, a person waiting or work to finish, coped better.","Know your why. It carries you through the hows that would otherwise break you."],
+["Success follows, it isn't chased","Frankl argued happiness and success can't be pursued directly. They come as a side effect of giving yourself to something bigger.","Aim at the cause or the person, not at feeling good. The good feeling tends to follow."]]},
+{t:"Deep Work",a:"Cal Newport",tag:"Productivity",col:"#3b6fd8",i:[
+["Deep work is a superpower","Focused, undistracted work on hard tasks is becoming rare just as it's becoming more valuable.","Protect a block of time each day for one demanding task, with the phone in another room."],
+["Switching leaves residue","When you jump between tasks, part of your attention stays stuck on the last one. Newport calls this attention residue.","Finish or park one task fully before starting the next. Checking messages 'quickly' costs more than it seems."],
+["Plan every hour","Newport recommends giving every part of your workday a job in advance, then adjusting the plan as things change.","Time-blocking shows you how little time you really have, which makes you choose better."],
+["Get comfortable with boredom","If you reach for your phone at every quiet moment, your brain loses the ability to concentrate.","Practise waiting in a queue or sitting on the bus with no screen. Focus is a muscle you train."],
+["Shut the day down","A clear end-of-work routine lets your mind properly rest, which is when it recharges for tomorrow.","Review loose ends, write tomorrow's plan, then say to yourself that work is done."]]},
+{t:"Never Split the Difference",a:"Chris Voss",tag:"People",col:"#c2417f",i:[
+["Name their feeling","Voss, an ex-FBI hostage negotiator, uses labels like 'It seems like you're frustrated' to calm a situation.","Naming an emotion takes the heat out of it and shows you're really listening."],
+["Mirror their words","Repeating the last few words someone said, as a gentle question, gets them to keep talking and explain more.","It feels too simple, but it works. Then stay quiet and let them fill the silence."],
+["Aim for 'That's right'","'You're right' often means 'please stop talking'. 'That's right' means they feel truly understood.","Sum up their view so well that they say 'That's right'. That's when minds start to move."],
+["Ask how and what","Open questions starting with how or what make the other person work on your problem with you.","Try 'How am I supposed to do that?' instead of a flat no. It pushes back without a fight."],
+["Let them say no","People feel safer when they can say no. A no often opens the real conversation.","Ask questions like 'Is now a bad time?' A no there still moves things forward."]]},
+{t:"Influence",a:"Robert Cialdini",tag:"People",col:"#9b3f6a",i:[
+["Reciprocity","People feel a strong pull to return favours, even small or unasked-for ones.","Give first and generously. Also notice when a 'free' gift is being used to make you say yes."],
+["Commitment and consistency","Once people take a small step or state a position, they like to act in line with it.","Start with a small yes. And watch for small asks that lead somewhere you don't want to go."],
+["Social proof","When unsure, people copy what others like them are doing.","Show what others have chosen. When you feel the pull to follow the crowd, ask if the crowd actually knows."],
+["Liking","We say yes more easily to people we like, who are similar to us, or who compliment us.","Find real common ground. Separate how you feel about a person from the deal itself."],
+["Authority","People tend to follow those who look like experts, through titles, uniforms or confidence.","Show your credentials honestly. When someone leans on authority, check if they're really an expert on this."],
+["Scarcity","Things seem more valuable when they're rare or about to run out.","Real limits are fair to mention. When you feel rushed by 'only 2 left', slow down and ask if you'd want it anyway."]]},
+{t:"The Psychology of Money",a:"Morgan Housel",tag:"Money",col:"#1f8a8a",i:[
+["Getting rich vs staying rich","Getting wealthy takes risk and optimism. Staying wealthy takes frugality and a healthy fear of losing it all.","Once you've built something, protect it. Survival matters more than the biggest possible gain."],
+["Compounding needs time","Housel points out that the vast majority of Warren Buffett's fortune came after his mid-60s. Time did the heavy lifting.","Start early and don't interrupt the process. Patience beats brilliance."],
+["Know what's enough","The hardest money skill is stopping the goalposts from moving. Wanting more forever can make you risk what you already have.","Decide what enough looks like for you, and write it down."],
+["Wealth is what you don't see","Fancy cars show spending, not wealth. Real wealth is money not spent.","Measure yourself by what you keep and invest, not what you show."],
+["Leave room for error","Plans fail. A margin of safety, like savings and less debt, lets you survive the surprises.","Plan for things going wrong. Being able to stay in the game is what lets compounding work."]]},
+{t:"Thinking, Fast and Slow",a:"Daniel Kahneman",tag:"Mindset",col:"#3f6f8f",i:[
+["Two systems","Kahneman describes a fast, automatic mind for quick judgements and a slow, effortful mind for careful thought.","The fast mind runs most of your day. For big decisions, deliberately switch on the slow one."],
+["What you see is all there is","The fast mind builds a confident story from whatever information is in front of it, ignoring what's missing.","Before deciding, ask: what don't I know here? What would change my mind?"],
+["Losses hurt more","A loss feels roughly twice as strong as an equal gain. It makes people too cautious, or hold losers too long.","When a decision is driven by fear of losing, imagine you were starting fresh today."],
+["Anchors pull you","The first number you hear shapes your estimate, even when it's random.","In negotiations, put a number down first. When someone else anchors you, deliberately reset."],
+["Peaks and endings","We remember experiences mostly by their most intense moment and how they ended, not by how long they lasted.","Finish things well, whether a workout, a date or a meeting. The ending colours the whole memory."]]},
+{t:"The Power of Now",a:"Eckhart Tolle",tag:"Calm",col:"#6a5acd",i:[
+["You are not your thoughts","Tolle's core idea is that you can notice your thinking. The part of you that watches is not the thought.","Spend a minute just watching thoughts come and go, like cars passing. Notice the space between them."],
+["Life only happens now","Most worry lives in the future and most regret in the past. The present moment is the only place you can act.","When your mind spirals, come back to your breath and what's in front of you right now."],
+["The pain-body","Tolle describes old emotional pain gathering into something that flares up and feeds on drama and negative thinking.","When a reaction feels far too big for the moment, it's often old pain. Watch it rather than act from it."],
+["Accept, then act","Accepting what is doesn't mean giving up. It means stopping the inner fight with reality first.","Say yes to this moment as it is. Then decide clearly what you'll do about it."],
+["Feel the inner body","Putting your attention into the feeling of aliveness in your hands or chest pulls you out of your head.","Close your eyes and feel your hands from the inside for a minute. It's a quick way to land in the present."]]},
+{t:"Can't Hurt Me",a:"David Goggins",tag:"Mindset",col:"#4a4a4a",i:[
+["The 40% rule","Goggins argues that when your mind says you're done, you've usually only used about 40% of what you've got.","Next time you want to quit a set or a run, go a little further. Your limit is often further than it feels."],
+["The cookie jar","He remembers past hard things he's overcome and uses them as fuel when things get tough.","Write down your toughest wins. When you're struggling, read them and remember what you've already survived."],
+["The accountability mirror","Goggins stuck notes on his mirror with brutal truths about himself and the goals to fix them.","Write one honest truth and one goal on a note. Look at it every morning until it's done."],
+["Callus your mind","Doing hard things on purpose builds a mental toughness that carries over into everything.","Do one uncomfortable thing each day, like a cold shower, an extra set or the job you're avoiding."],
+["Find your hidden hours","He suggests auditing your week to find wasted time you could spend on what matters.","Track your time for a week. Most people find hours lost to scrolling."]]},
+{t:"Why We Sleep",a:"Matthew Walker",tag:"Sleep",col:"#304a8c",i:[
+["Sleep isn't optional","Walker links regularly sleeping less than seven hours with worse health, mood, memory and focus.","Treat sleep as training, not wasted time. Give yourself an eight-hour chance in bed."],
+["Keep it regular","Going to bed and waking up at the same times, even at weekends, is one of his top tips.","Pick a fixed wake time first. Bedtime tends to settle around it."],
+["Caffeine lasts longer than you think","Caffeine has a half-life of around five to six hours, so an afternoon coffee is still working at bedtime.","Make the last coffee of the day before midday and see how your sleep changes."],
+["Cool, dark room","The body needs to cool down to fall asleep. Walker suggests a bedroom of around 18°C.","Keep the room cool and dark. A warm bath before bed can help because you cool off afterwards."],
+["Alcohol isn't a sleep aid","Alcohol sedates you rather than giving you natural sleep. It breaks up your night and cuts dream sleep.","If you drink, do it earlier and less. Notice how you feel the next morning."]]},
+{t:"Accessing the Healing Power of the Vagus Nerve",a:"Stanley Rosenberg",tag:"Nervous system",col:"#2a7f8f",i:[
+["Three nervous system states","Rosenberg builds on Stephen Porges's polyvagal theory: a calm, social state, a fight-or-flight state, and a shutdown state.","Learn to recognise which state you're in. Naming it is the first step to shifting it."],
+["Safety is sensed first","Porges calls it neuroception: the body checks for safety or danger below conscious thought.","If you feel on edge for no clear reason, your body may be reading cues. Change the setting and see if it settles."],
+["Face, voice and ears","The calm, social state is linked to the muscles of the face, the voice and listening.","Warm faces and soft voices settle us. Humming, singing and calm talk can help bring you back."],
+["The Basic Exercise","Lie on your back with your fingers laced behind your head. Without turning your head, look to one side for up to a minute.","Wait for a sigh, yawn or swallow, then repeat on the other side. Rosenberg uses it to shift towards calm."],
+["Flexible, not stuck","Every state is useful at the right time. Trouble comes from getting stuck in fight-or-flight or shutdown.","Aim to move between states easily. Breathing, movement and connection are all ways back."]]},
+{t:"How to Win Friends and Influence People",a:"Dale Carnegie",tag:"People",col:"#b04a5a",i:[
+["Don't criticise, condemn or complain","Criticism makes people defensive and keen to justify themselves. It rarely changes behaviour.","Try to understand why they did it. Understanding gets further than blame."],
+["Be genuinely interested","You make more friends by being interested in others than by trying to get them interested in you.","Ask about their life and remember the answers. People notice real curiosity."],
+["Use their name","To most people, their own name is one of the sweetest sounds there is.","Use names when you meet people and write them down later if you have to. It makes people feel valued."],
+["Talk about what they care about","Carnegie suggests talking in terms of the other person's interests and letting them do most of the talking.","Find what lights them up and ask about it. They'll leave thinking you're great company."],
+["You can't win an argument","Even if you win an argument, the other person feels beaten and resents it.","Avoid arguments where you can. Look for agreement first, then the disagreement gets smaller."]]},
+{t:"The Obstacle Is the Way",a:"Ryan Holiday",tag:"Stoicism",col:"#7a6a3a",i:[
+["Perception, action, will","Holiday splits facing obstacles into three skills: seeing clearly, acting well, and accepting what can't be changed.","When stuck, ask which of the three you're missing right now."],
+["See it plainly","Panic and drama make problems look bigger. Describe the situation as if it were happening to someone else.","Strip out words like 'disaster'. What actually happened, and what's in your control?"],
+["Keep chipping away","Most obstacles give way to steady, persistent action rather than one heroic move.","Do the next small thing, then the next. Momentum breaks things that force can't."],
+["Love what happens","Holiday borrows the Stoic idea of amor fati: not just putting up with what happens but embracing it.","Treat setbacks as material to work with. 'Good, now I get to...' is a powerful way to start."],
+["Rehearse what could go wrong","The Stoics practised imagining setbacks in advance so they weren't thrown when they came.","Before a big day, list what could go wrong and your plan for each. Then let it go."]]},
+{t:"Essentialism",a:"Greg McKeown",tag:"Productivity",col:"#2f5f8a",i:[
+["Less, but better","McKeown argues that doing fewer things properly beats spreading yourself thin across many.","List your commitments and ask which ones really matter. Cut or pause the rest."],
+["If it's not a clear yes, it's a no","When choosing, score the option. If it isn't an obvious yes, treat it as a no.","This frees space for the few things that truly excite you."],
+["Every yes is a trade-off","Saying yes to one thing means saying no to something else, often without noticing.","Before agreeing, ask what it will cost. Choose the trade-off on purpose."],
+["Build in a buffer","Things usually take longer than we expect. McKeown suggests adding about half again to your estimates.","Plan 90 minutes for a 60-minute job. You'll stop running late and rushing."],
+["Protect the asset","You are the asset. Sleep, rest and play keep you able to do the work that matters.","Treat rest as part of the plan, not a reward you have to earn."]]},
+{t:"Steal Like an Artist",a:"Austin Kleon",tag:"Creativity",col:"#b58b00",i:[
+["Nothing is fully original","Kleon says all creative work builds on what came before. The trick is to collect and mix your influences.","Keep a swipe file of things you love. Study why they work, then remix them into your own thing."],
+["Make what you want to see","Write the book, record the song or build the app you wish already existed.","Your taste is your compass. If you'd love it, someone else probably will too."],
+["Use your hands","Screens are great for editing but can kill ideas. Paper, pens and physical tools get you thinking differently.","Keep a separate space or notebook for analog work, away from the laptop."],
+["Side projects matter","The things you play with on the side often turn into your best work.","Keep a few hobbies and experiments going. Don't throw any part of yourself away."],
+["Be boring, then be bold","A steady routine and simple life free up energy for creative work.","Fix your days: same time, same place. Then let the work be wild."]]},
+{t:"Rich Dad Poor Dad",a:"Robert Kiyosaki",tag:"Money",col:"#4f7a2a",i:[
+["Assets and liabilities","Kiyosaki's simple rule: assets put money in your pocket, liabilities take money out.","Look at what you own and ask which way the money flows. Buy more of what pays you."],
+["Make money work for you","He contrasts working for money with owning things that earn while you sleep.","Even small amounts invested regularly start building income that doesn't need your time."],
+["Pay yourself first","Before bills and spending, move money into saving and investing.","Set it up on payday automatically. What's left is what you live on."],
+["Work to learn","Early in your career, he suggests choosing work for the skills it teaches, not just the pay.","Sales, communication and money skills pay off in any job or business."],
+["Learn about money","Kiyosaki argues schools rarely teach money, so most people never learn how it works.","Read one money book a quarter and track your own spending. Understanding comes first."]]}
+];
+const BOOK_CARDS=BOOKS.flatMap(b=>{const key=b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');return b.i.map((x,j)=>({id:'b-'+key+'-'+j,tag:b.tag,src:b.t,by:b.a,col:b.col,title:x[0],body:[x[1],x[2]]}))});
 const PACK={Gym:'German Volume Training basics',Bashar:'The excitement formula','Chase Hughes':'Reading people like a pro',Somatic:'Back into your body','Nervous system':'Your nervous system, explained',Narcissism:'Spotting narcissistic patterns',Mindset:'Small shifts, big mindset',Productivity:'Get the right things done',Calm:'Calm on demand',Habits:'Habits that stick',Body:'Strong body basics',People:'Better with people',Money:'Money habits that stick',Creativity:'Make more stuff'};
 const PAL=['#2f8f6b','#3b6fd8','#c2417f','#d9822b','#1f8a8a','#8a3fa0','#c2414b','#2a7fb0','#6a8f1f'];
 const I={
@@ -407,25 +535,27 @@ if(S.read.date&&!S.log[S.read.date])S.log[S.read.date]=S.read.ids.length;
 
 let saveT=null,openName=null,pending=null,speaking=null,view='home';
 function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('kernel',JSON.stringify(S))}catch(e){}},400)}
-function cards(){return [...S.gen,...S.mine,...SEED]}
+function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS]}
 function find(id){return cards().find(c=>c.id===id)||S.saved.find(c=>c.id===id)}
 function color(t){return COL[t]||PAL[hash(t)%PAL.length]}
 function packTitle(t){return PACK[t]||t+' ideas'}
-function srcOf(c){return c.src||packTitle(c.tag)}
+function srcOf(c){return c.by?c.src+' · '+c.by:(c.src||packTitle(c.tag))}
+function cc(c){return c.col||color(c.tag)}
 function isSaved(id){return S.saved.some(c=>c.id===id)}
 function isLiked(id){return S.liked.includes(id)}
 function isSeen(id){return S.seen.includes(id)}
 function todayCount(){return S.read.date===today()?S.read.ids.length:0}
 function streakNow(){return (S.streak.last===today()||S.streak.last===yesterday())?S.streak.count:0}
-function packs(){const m=new Map();for(const c of cards()){if(!m.has(c.tag))m.set(c.tag,[]);m.get(c.tag).push(c)}return [...m].map(([tag,items])=>({tag,title:packTitle(tag),items}))}
+function packs(){const m=new Map();for(const c of cards()){if(c.by)continue;if(!m.has(c.tag))m.set(c.tag,[]);m.get(c.tag).push(c)}return [...m].map(([tag,items])=>({tag,title:packTitle(tag),items}))}
+function bookPacks(){const m=new Map();for(const c of cards()){if(!c.by)continue;if(!m.has(c.src))m.set(c.src,{title:c.src,author:c.by,col:cc(c),items:[]});m.get(c.src).items.push(c)}return [...m.values()]}
 function shuffle(a,seed){a=[...a];let s=seed||1;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2000)}
 
 /* ---------- feed ---------- */
 function slideHTML(c){
   const b=bodyOf(c);
-  return `<section class="slide" data-id="${esc(c.id)}"><article class="idea" style="--c:${color(c.tag)}">
-    <div class="src"><i>${esc(c.tag)}</i><span>${esc(srcOf(c))}${c.mine?' · yours':''}${c.ai?' · AI':''}</span></div>
+  return `<section class="slide" data-id="${esc(c.id)}"><article class="idea" style="--c:${cc(c)}">
+    <div class="src"><i>${esc(c.tag)}</i><span>${c.by?'📖 ':''}${esc(srcOf(c))}${c.mine?' · yours':''}${c.ai?' · AI':''}</span></div>
     <h3>${esc(c.title)}</h3>
     ${b.map((p,i)=>`<p${i===b.length-1&&b.length>1?' class="k"':''}>${esc(p)}</p>`).join('')}
     <div class="rail">
@@ -511,7 +641,7 @@ async function shareImg(c){
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   try{await Promise.all([document.fonts.load('700 70px Fraunces'),document.fonts.load('400 40px Figtree'),document.fonts.load('600 32px Figtree')])}catch(e){}
   const draw=scale=>{
-    const g=x.createLinearGradient(0,0,W*.7,H);g.addColorStop(0,color(c.tag));g.addColorStop(1,'#06100b');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const g=x.createLinearGradient(0,0,W*.7,H);g.addColorStop(0,cc(c));g.addColorStop(1,'#06100b');x.fillStyle=g;x.fillRect(0,0,W,H);
     x.fillStyle='#ffffff14';x.beginPath();x.arc(W-60,60,230,0,7);x.fill();
     x.fillStyle='#fff';x.globalAlpha=.85;x.font='600 32px Figtree, sans-serif';x.fillText((c.tag+'  ·  '+srcOf(c)).slice(0,60),90,150);x.globalAlpha=1;
     x.font=`700 ${Math.round(76*scale)}px Fraunces, Georgia, serif`;let y=wrap(x,c.title,90,260,W-180,Math.round(86*scale))+30*scale;
@@ -563,19 +693,22 @@ function renderExplore(){
   const pick=[...mine].sort((a,b)=>{const ua=a.items.filter(c=>!isSeen(c.id)).length/a.items.length,ub=b.items.filter(c=>!isSeen(c.id)).length/b.items.length;return ub-ua}).slice(0,6);
   $('pick').innerHTML=pick.map(packHTML).join('');
   $('packs').innerHTML=ps.map(packHTML).join('');
+  const bp=bookPacks(),done=b=>b.items.every(c=>isSeen(c.id));
+  const bs=[...bp.filter(b=>!done(b)&&S.topics.some(t=>b.items[0].tag===t)),...bp.filter(b=>!done(b)&&!S.topics.some(t=>b.items[0].tag===t)),...bp.filter(done)];
+  $('books').innerHTML=bs.map(b=>{const k=b.items.filter(c=>isSeen(c.id)).length,n=b.items.length;return `<button class="book" style="--c:${b.col}" data-book="${esc(b.title)}"><span class="bt">${esc(b.title)}</span><span class="ba">${esc(b.author)}</span><span class="bm">${k===n?'Finished ✓':n+' ideas'+(k?' · '+k+' read':'')}</span><span class="bar"><b style="width:${k/n*100}%"></b></span></button>`}).join('');
   $('tagList').innerHTML=ps.map(p=>`<option value="${esc(p.tag)}">`).join('');
 }
-function miniHTML(c,extra=''){return `<div class="mini" role="button" tabindex="0" style="--c:${color(c.tag)}" data-id="${esc(c.id)}"><div class="t">${esc(c.tag)}${isSeen(c.id)?' · ✓':''}</div><h3>${esc(c.title)}</h3><p>${esc(bodyOf(c).join(' '))}</p>${extra}</div>`}
+function miniHTML(c,extra=''){return `<div class="mini" role="button" tabindex="0" style="--c:${cc(c)}" data-id="${esc(c.id)}"><div class="t">${esc(c.by?c.src:c.tag)}${isSeen(c.id)?' · ✓':''}</div><h3>${esc(c.title)}</h3><p>${esc(bodyOf(c).join(' '))}</p>${extra}</div>`}
 let results=[];
 $('q').addEventListener('input',()=>{
   const q=$('q').value.trim().toLowerCase();
   $('browse').classList.toggle('hidden',q.length>1);$('results').classList.toggle('hidden',q.length<2);
   if(q.length<2)return;
-  results=cards().filter(c=>(c.title+' '+c.tag+' '+bodyOf(c).join(' ')+' '+(c.src||'')).toLowerCase().includes(q));
+  results=cards().filter(c=>(c.title+' '+c.tag+' '+bodyOf(c).join(' ')+' '+(c.src||'')+' '+(c.by||'')).toLowerCase().includes(q));
   $('results').innerHTML=`<div class="label">${results.length} result${results.length===1?'':'s'}</div>`+(results.length?results.map(c=>miniHTML(c)).join(''):'<div class="empty">Nothing yet. Try Make 5 with that topic.</div>');
 });
 $('results').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openReader(results,results.findIndex(c=>c.id===m.dataset.id),'Search: '+$('q').value.trim())});
-document.addEventListener('click',e=>{const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
+document.addEventListener('click',e=>{const bk=e.target.closest('[data-book]');if(bk){const b=bookPacks().find(x=>x.title===bk.dataset.book);if(b){const f=b.items.findIndex(c=>!isSeen(c.id));openReader(b.items,f<0?0:f,b.title+' · '+b.author)}return}const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
 
 /* ---------- stashes ---------- */
 function stashItems(n){return n==='__liked'?S.liked.map(find).filter(Boolean):S.saved.filter(c=>c.stash===n)}
@@ -606,7 +739,7 @@ $('delStash').onclick=()=>{
 $('newStash').addEventListener('submit',e=>{e.preventDefault();addStash($('stashName').value);$('stashName').value='';renderStashes()});
 
 /* ---------- me ---------- */
-function topicChips(sel){return packs().filter(p=>!p.items.every(c=>c.mine||c.ai)).map(p=>`<button class="chip" style="--c:${color(p.tag)}" data-topic="${esc(p.tag)}" aria-pressed="${sel.includes(p.tag)}">${esc(p.tag)}</button>`).join('')}
+function topicChips(sel){return [...new Set([...SEED,...BOOK_CARDS].map(c=>c.tag))].map(t=>`<button class="chip" style="--c:${color(t)}" data-topic="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}
 function renderMe(){
   $('stStreak').textContent=streakNow();$('stRead').textContent=S.seen.length;$('stSaved').textContent=S.saved.length;
   $('todayTxt').textContent=Math.min(todayCount(),S.goal)+' of '+S.goal+' ideas today'+(todayCount()>=S.goal?' ✓':'');
@@ -672,6 +805,8 @@ $('mkForm').addEventListener('submit',e=>{
 });
 
 /* ---------- AI: Make 5 ---------- */
+let genMode='topic';
+$('genMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;genMode=b.dataset.m;$('genMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('genIn').placeholder=genMode==='book'?'e.g. The 48 Laws of Power, Ikigai':'e.g. stoicism, sleep, sales';$('genIn').focus()});
 let KEY='';try{KEY=localStorage.getItem('kernel_key')||''}catch(e){}
 function keyNote(){$('keyNote').textContent=KEY?'Key saved. Make 5 is on.':'No key yet. Everything else works without one.'}
 $('keyForm').addEventListener('submit',e=>{e.preventDefault();KEY=$('keyIn').value.trim();try{localStorage.setItem('kernel_key',KEY)}catch(e){}$('keyIn').value='';keyNote();toast(KEY?'Key saved':'Key removed')});
@@ -681,7 +816,12 @@ $('genForm').addEventListener('submit',async e=>{
   if(!KEY){$('genNote').innerHTML='Add your API key in <a href="#" data-go="me" style="color:var(--leaf);font-weight:700">You</a> to make new ideas.';return}
   const btn=$('genBtn');btn.disabled=true;btn.textContent='Growing…';$('genNote').textContent='Writing 5 fresh ideas about '+t+'…';
   try{
-    const prompt=`Write 5 bite-sized personal-growth idea cards about: "${t}".
+    const bookPrompt=`Give the 5 most useful key ideas from the book "${t}" as bite-sized cards for a micro-learning app.
+Each card: a punchy title (max 7 words), and a body of exactly 2 short paragraphs (each under 35 words) in plain, warm UK English. Paragraph 1 explains the book's idea accurately in your own words; paragraph 2 is a practical takeaway. Never quote the book directly. Don't invent facts or statistics; if unsure of a detail, leave it out.
+If you don't know this book well enough to summarise it accurately, return {"error":"unknown"}.
+Also give the book's exact title, its author, and a one or two word topic tag (capitalised).
+Return JSON only, no other text: {"title":"Book title","author":"Author","tag":"Word","cards":[{"title":"...","p1":"...","p2":"..."}]}`;
+    const prompt=genMode==='book'?bookPrompt:`Write 5 bite-sized personal-growth idea cards about: "${t}".
 Each card: a punchy title (max 7 words), and a body of exactly 2 short paragraphs (each under 35 words) in plain, warm UK English, original wording, practical and specific. The second paragraph is the practical takeaway. No quotes from books, no invented statistics, no author attributions.
 Also give a one or two word topic tag (capitalised) for all 5, and a short collection title (max 6 words).
 Return JSON only, no other text: {"tag":"Word","title":"Collection title","cards":[{"title":"...","p1":"...","p2":"..."}]}`;
@@ -689,11 +829,13 @@ Return JSON only, no other text: {"tag":"Word","title":"Collection title","cards
     if(!r.ok)throw {status:r.status};
     const j=await r.json();const txt=(j.content||[]).map(b=>b.text||'').join('');
     const out=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+    if(out?.error){$('genNote').textContent='I couldn\'t find that book. Check the title, or add the author too.';btn.disabled=false;btn.textContent='Make 5';return}
+    const by=genMode==='book'?String(out?.author||'').slice(0,60)||undefined:undefined;
     const tag=String(out?.tag||t).slice(0,24);const src=String(out?.title||'').slice(0,60)||undefined;
-    const fresh=(out?.cards||[]).slice(0,5).filter(c=>c&&c.title).map((c,i)=>({id:'g'+Date.now()+i,ai:true,tag,src,title:String(c.title).slice(0,80),body:[String(c.p1||''),String(c.p2||'')].filter(Boolean)}));
+    const fresh=(out?.cards||[]).slice(0,5).filter(c=>c&&c.title).map((c,i)=>({id:'g'+Date.now()+i,ai:true,tag,src,by,col:by?PAL[hash(src||t)%PAL.length]:undefined,title:String(c.title).slice(0,80),body:[String(c.p1||''),String(c.p2||'')].filter(Boolean)}));
     if(!fresh.length)throw {};
     S.gen=[...fresh,...S.gen].slice(0,80);persist();homeDirty=true;renderExplore();
-    $('genNote').textContent='5 new ideas on '+tag+'. AI-written, so sense-check anything health or money related.';$('genIn').value='';
+    $('genNote').textContent='5 new ideas from '+(by?src:tag)+'. AI-written, so sense-check anything health or money related.';$('genIn').value='';
     openReader(fresh,0,src||tag);
   }catch(err){
     $('genNote').textContent=err?.status===401?'That API key was refused. Check it in You.':err?.status===429?'Too many requests. Try again in a minute.':err?.status===400?'Request refused. Your API account may need credit.':'Couldn\'t make ideas just now. Check your signal and try again.';
