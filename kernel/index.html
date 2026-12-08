@@ -102,6 +102,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rhead{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 4px}
 .rhead strong{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rhead span{font-size:13px;opacity:.8}
+.rhead #rListen{width:auto;padding:0 14px;border-radius:20px;gap:6px;font-size:13px;font-weight:600}
+.rhead #rListen::after{content:"Listen"}
+.rhead #rListen[aria-pressed=true]{background:var(--acc,#ffd23f);color:#111}
+.rhead #rListen[aria-pressed=true]::after{content:"Stop"}
 .rhead button{pointer-events:auto;background:#00000033;color:#fff;width:40px;min-height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
 
 /* explore */
@@ -292,7 +296,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="reader hidden" id="reader" role="dialog" aria-modal="true" aria-label="Reading">
   <div class="rtop"><div>
     <div class="prog"><b id="rProg"></b></div>
-    <div class="rhead"><strong id="rTitle"></strong><span id="rPos"></span><button id="rClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="rhead"><strong id="rTitle"></strong><span id="rPos"></span><button id="rListen" aria-label="Listen to all" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="rClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </div></div>
   <div class="feed" id="rfeed"></div>
 </div>
@@ -1076,7 +1080,7 @@ try{const l=JSON.parse(localStorage.getItem('kernel')||'null');if(l&&l.stashes)S
 S.seen=[...new Set([...(S.seen||[]),...S.saved.map(c=>c.id),...(S.read.ids||[])])];
 if(S.read.date&&!S.log[S.read.date])S.log[S.read.date]=S.read.ids.length;
 
-let saveT=null,openName=null,pending=null,speaking=null,view='home';
+let saveT=null,openName=null,pending=null,speaking=null,view='home';let auto=null,autoT=null;
 function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('kernel',JSON.stringify(S))}catch(e){}},400)}
 function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS,...TALK_CARDS,...STUDY_CARDS]}
 function find(id){return cards().find(c=>c.id===id)||S.saved.find(c=>c.id===id)}
@@ -1138,7 +1142,7 @@ function renderHome(){
 /* ---------- reader (story mode) ---------- */
 function openReader(list,start=0,title=''){
   if(!list.length)return;
-  const r=$('reader');$('rTitle').textContent=title;r._n=list.length;
+  const r=$('reader');$('rTitle').textContent=title;r._n=list.length;r._list=list;
   mountFeed($('rfeed'),list,`<h3>Collection finished</h3><p>${list.length} idea${list.length===1?'':'s'} read. Nice work.</p><button data-close>Done</button>`);
   r.classList.remove('hidden');document.body.style.overflow='hidden';
   if(!history.state?.reader)history.pushState({reader:1},'');
@@ -1170,7 +1174,30 @@ function renderStreak(){
 }
 
 /* ---------- actions ---------- */
-function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=null;document.querySelectorAll('[data-a=listen].on').forEach(b=>b.classList.remove('on'))}
+function stopSpeak(){auto=null;try{$('rListen').setAttribute('aria-pressed','false')}catch(e){}try{speechSynthesis.cancel()}catch(e){}speaking=null;document.querySelectorAll('[data-a=listen].on').forEach(b=>b.classList.remove('on'))}
+
+function rIdx(){const f=$('rfeed');return Math.round(f.scrollTop/(f.clientHeight||1))}
+function voiceFor(u){u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>v.lang==='en-GB'||v.lang==='en_GB');if(v)u.voice=v}
+function autoSpeak(i){
+  const r=$('reader'),list=r._list||[];
+  if(!auto)return;
+  if(i>=list.length){stopSpeak();toast('Finished listening');return}
+  auto.i=i;try{speechSynthesis.cancel()}catch(e){}
+  const c=list[i],u=new SpeechSynthesisUtterance(c.title+'. '+bodyOf(c).join(' '));voiceFor(u);
+  u.onend=()=>{if(!auto||auto.i!==i)return;markRead(c.id);
+    if(i+1>=list.length){stopSpeak();toast('Finished listening');return}
+    auto.going=true;const f=$('rfeed');f.scrollTo({top:(i+1)*f.clientHeight,behavior:'smooth'});
+    setTimeout(()=>{if(auto&&auto.i===i){auto.going=false;autoSpeak(i+1)}},900)};
+  u.onerror=e=>{if(auto&&auto.i===i&&e.error!=='interrupted'&&e.error!=='canceled'){stopSpeak();toast('Audio stopped')}};
+  speechSynthesis.speak(u);
+}
+$('rListen').onclick=()=>{
+  if(auto){stopSpeak();return}
+  if(!('speechSynthesis' in window)){toast('Read aloud isn\'t supported on this device');return}
+  stopSpeak();auto={i:-1,going:false};$('rListen').setAttribute('aria-pressed','true');
+  autoSpeak(Math.min(rIdx(),($('reader')._n||1)-1));
+};
+$('rfeed').addEventListener('scroll',()=>{clearTimeout(autoT);autoT=setTimeout(()=>{if(!auto||auto.going)return;const i=rIdx();if(i!==auto.i){if(i>=($('reader')._n||0)){stopSpeak();return}autoSpeak(i)}},450)},{passive:true});
 function listen(c,btn){
   if(!('speechSynthesis' in window)){toast('Read aloud isn\'t supported on this device');return}
   if(speaking===c.id){stopSpeak();return}
