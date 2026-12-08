@@ -199,6 +199,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="label">From books</div>
     <p class="sub" style="margin:-4px 0 12px">The key ideas from each book in 5 minutes, in our own words.</p>
     <div class="books" id="books"></div>
+    <div class="label">Talks &amp; podcasts</div>
+    <p class="sub" style="margin:-4px 0 12px">The big ideas from famous TED talks and podcasts, in our own words.</p>
+    <div class="books" id="talks"></div>
     <div class="label">Famous studies</div>
     <p class="sub" style="margin:-4px 0 12px">The research behind the ideas, including the ones that didn't hold up.</p>
     <div class="packs" id="studies"></div>
@@ -944,6 +947,74 @@ BOOKS.push(
 ["The unknown feels wrong at first","Dispenza says change feels uncomfortable because the body is used to the old familiar feelings.","Discomfort can be a sign you're changing. Stay with it."]]}
 );
 const BOOK_CARDS=BOOKS.flatMap(b=>{const key=b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');return b.i.map((x,j)=>({id:'b-'+key+'-'+j,tag:b.tag,src:b.t,by:b.a,col:b.col,title:x[0],body:[x[1],x[2]]}))});
+const TALKS=[
+{t:"Your body language may shape who you are",a:"Amy Cuddy · TED",tag:"People",col:"#c2417f",i:[
+["Posture talks to you too","Cuddy's point is that body language doesn't just signal to others. Open, expansive postures can change how confident you feel.","Before a hard conversation, stand tall with your shoulders open for a minute or two."],
+["Fake it till you become it","She argues the aim isn't to fake confidence forever. It's to act it until it becomes who you are.","Pick one situation where you shrink. Practise showing up big there until it feels normal."],
+["What held up and what didn't","Her claims about hormone changes didn't replicate in later studies. The effect on how confident people feel has held up better.","Use it for how it makes you feel, not as a chemistry hack."],
+["Closed body, closed mind","Hunching over a phone before an interview or meeting puts you in a small, low-power shape.","Put the phone away in the waiting room. Sit back and take up your space."]]},
+{t:"The power of vulnerability",a:"Brené Brown · TED",tag:"People",col:"#c2417f",i:[
+["Connection needs exposure","Brown found that people with a strong sense of worth were willing to be seen, imperfections included.","Share one honest thing this week that you'd normally hide behind a joke."],
+["You can't numb selectively","Numbing hard feelings with scrolling, food or drink also dulls joy and gratitude.","Notice what you reach for when you feel uncomfortable. Sit with the feeling for 90 seconds first."],
+["Worthy now, not later","The people who felt worthy of love didn't earn it first. They believed it as a starting point.","Drop one 'I'll be enough when…' condition you've set yourself."],
+["Courage, original meaning","She traces courage back to telling your story with your whole heart.","Say what you actually think and feel in one conversation today, kindly and plainly."]]},
+{t:"How great leaders inspire action",a:"Simon Sinek · TED",tag:"Productivity",col:"#3b6fd8",i:[
+["Start with why","Sinek's Golden Circle runs why, how, what. Most people explain what they do; the inspiring ones lead with why they do it.","Rewrite your channel or business intro so the first line is your why."],
+["People buy belief","His argument is that people don't buy what you do, they buy why you do it.","In your next pitch, open with what you believe before you mention a product."],
+["Attract believers, not customers","Hire and sell to people who share your belief, and they'll work and buy for their own reasons.","Write down who your work is really for. Speak only to them."],
+["Early adopters tip the rest","A movement spreads when the early believers bring the mainstream with them.","Look after your first 100 fans. They're the ones who'll carry it."]]},
+{t:"How to make stress your friend",a:"Kelly McGonigal · TED",tag:"Calm",col:"#7a5cc7",i:[
+["Belief changes the damage","She highlights research where stress mainly harmed people who believed stress was harmful.","Next time your heart pounds, tell yourself: this is my body getting ready."],
+["The pounding heart is fuel","A racing heart and fast breath bring oxygen and energy to meet a challenge.","Before a hard task, reframe the jitters as readiness rather than danger."],
+["Stress makes you social","Stress releases oxytocin, which nudges you to seek and give support.","When you're stressed, reach out to someone instead of isolating."],
+["Caring builds resilience","People who spent time helping others showed no stress-related rise in risk of dying.","On a hard week, do one small thing for someone else."]]},
+{t:"Grit: the power of passion and perseverance",a:"Angela Duckworth · TED",tag:"Mindset",col:"#2f8f6b",i:[
+["Grit beats talent","In her studies, staying with long-term goals predicted success better than IQ or talent.","Pick one goal and commit to it for a year, not a month."],
+["Life is a marathon","Grit is about sticking with your future day in, day out, for years.","Judge your progress by months, not days."],
+["Talent can work against you","Gifted people can quit when things stop coming easy.","When something gets hard, treat it as the point where most people stop."],
+["Growth mindset helps","Believing ability can grow is one of the best-known ways to build grit.","Add 'yet' to your doubts: I can't do this yet."]]},
+{t:"How to speak so that people want to listen",a:"Julian Treasure · TED",tag:"People",col:"#c2417f",i:[
+["The seven deadly sins","Gossip, judging, negativity, complaining, excuses, exaggeration and stating opinion as fact all make people tune out.","Catch yourself doing one of these today and stop mid-sentence."],
+["HAIL","His foundations: honesty, authenticity, integrity and love. Be clear, be yourself, do what you say, wish people well.","Before an important talk, check your message against each of the four."],
+["Speak from the chest","Voices pitched from the chest carry more authority than those from the throat.","Hum low for a few seconds before you record or speak."],
+["Use silence and pace","Slowing down and pausing make people lean in.","In your next video, leave a full second of silence before your key line."]]},
+{t:"Sleep is your superpower",a:"Matt Walker · TED",tag:"Sleep",col:"#304a8c",i:[
+["Sleep before and after learning","Sleep readies the brain to take in new memories and then locks them in.","Sleep on anything you need to remember instead of cramming late."],
+["Short sleep, weaker defences","He reports one night of short sleep sharply reduced natural killer immune cells.","Treat 7 to 9 hours as non-negotiable before a big day."],
+["Regularity is king","Going to bed and waking at the same time every day matters more than catching up at weekends.","Set one wake time for all seven days."],
+["Keep it cool","The body needs to drop its core temperature to fall asleep. A cool room helps.","Aim for a bedroom around 18°C."]]},
+{t:"Inside the mind of a master procrastinator",a:"Tim Urban · TED",tag:"Productivity",col:"#3b6fd8",i:[
+["The instant gratification monkey","Urban pictures a monkey that grabs the wheel from the rational decision-maker and steers to what's fun now.","Notice when the monkey is driving. Name it out loud."],
+["The panic monster","The only thing that scares the monkey off is a looming deadline.","Give big tasks fake deadlines with real consequences, like telling someone."],
+["Deadline-free goals are the danger","The worst procrastination is on things with no deadline: health, relationships, your own projects.","Put a date on one deadline-free goal today."],
+["The life calendar","A 90-year life fits on one page of weeks. It's fewer than you think.","Count how many weeks you've got before your son is grown. Spend them on purpose."]]},
+{t:"What makes a good life?",a:"Robert Waldinger · TED",tag:"People",col:"#c2417f",i:[
+["The longest study of adult life","Harvard followed hundreds of men for 75+ years. The clearest finding: good relationships keep us happier and healthier.","Rank your week by time with people you like, not by money made."],
+["Loneliness kills","Isolated people were less happy, their health declined earlier and they lived shorter lives.","Message one person you've drifted from today."],
+["Quality over quantity","It's not the number of friends but the quality of close relationships that protects you.","Invest in the two or three people who'd come at 3am."],
+["Good relationships protect the brain","People in secure relationships in their 80s had sharper memories for longer.","Repair one relationship that's worth repairing."]]},
+{t:"Why you should define your fears instead of your goals",a:"Tim Ferriss · TED",tag:"Mindset",col:"#2f8f6b",i:[
+["Fear-setting","Ferriss writes out his worst-case fears in detail instead of just setting goals.","Pick a decision you're avoiding. List the worst things that could happen."],
+["Prevent and repair","For each fear, write how you could prevent it and how you'd repair it if it happened.","Next to every fear, add one prevention and one repair."],
+["Benefits of an attempt","Then ask what you'd gain from trying, even partially.","Write three benefits of having a go, even if it doesn't fully work."],
+["The cost of inaction","Finally, picture the cost of not acting in 6 months, 1 year and 3 years.","Write what staying put will cost you. That's usually the scariest list."]]},
+{t:"Huberman Lab",a:"Andrew Huberman · Podcast",tag:"Breathwork",col:"#2a7fb0",i:[
+["The physiological sigh","Two inhales through the nose, the second a short top-up, then a long exhale through the mouth. It's one of the quickest ways to calm down in real time.","Do one to three sighs the next time you feel stressed."],
+["Morning light sets the clock","Getting outdoor light in your eyes soon after waking helps set your body clock and improves sleep later.","Get 10 minutes of daylight before screens each morning."],
+["Non-sleep deep rest","Guided rest like yoga nidra can help restore focus and energy when you can't nap.","Try a 10 to 20 minute NSDR track in the afternoon dip."],
+["Dopamine baseline","Stacking constant hits like phone, music and caffeine on everything can make normal effort feel flat.","Do one workout or task this week with no music or phone."]]},
+{t:"Jocko Podcast",a:"Jocko Willink · Podcast",tag:"Mindset",col:"#2f8f6b",i:[
+["Discipline equals freedom","Jocko's line is that discipline in sleep, training and money is what gives you freedom later.","Pick one area where discipline would free you. Start there tomorrow."],
+["Good","When something goes wrong, his answer is 'Good': now you get to learn, adapt or toughen up.","Next setback, say 'good' and name one thing you can get from it."],
+["Extreme ownership","Own everything in your world, including what others did on your watch. No blaming.","In your next problem, ask what you could have done differently first."],
+["Get after it early","He trains before dawn so the day can't take the time away.","Do your most important task before anyone else is awake to interrupt it."]]},
+{t:"The Drive",a:"Peter Attia · Podcast",tag:"Gym",col:"#c2414b",i:[
+["Train for your later years","Attia's idea is to train now for what you want to still be able to do at 80, like carrying grandkids or getting up off the floor.","List five things you want to do at 80. Train for those."],
+["Zone 2 base","Long, steady cardio where you can still just about talk builds your aerobic engine.","Add two or three sessions a week of steady cardio, 30 to 45 minutes."],
+["VO2 max matters","Cardio fitness is among the strongest predictors of how long you live.","Once a week, do short hard intervals that leave you breathless."],
+["Strength and stability","Muscle, grip and balance protect you from falls and frailty as you age.","Keep lifting, and add carries and single-leg work."]]}
+];
+const TALK_CARDS=TALKS.flatMap(b=>{const key=b.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');return b.i.map((x,j)=>({id:'t-'+key+'-'+j,tag:b.tag,talk:true,src:b.t,by:b.a,col:b.col,title:x[0],body:[x[1],x[2]]}))});
 const STUDIES=[
 {t:"Classic psychology experiments",col:"#5a4a8a",i:[
 ["Milgram, 1963","Obedience to authority","In Stanley Milgram's experiment, about two-thirds of volunteers kept giving what they believed were electric shocks up to the maximum, simply because a man in a lab coat told them to.","Authority is powerful. When told to do something that feels wrong, ask: would I do this if nobody had told me to?"],
@@ -1007,7 +1078,7 @@ if(S.read.date&&!S.log[S.read.date])S.log[S.read.date]=S.read.ids.length;
 
 let saveT=null,openName=null,pending=null,speaking=null,view='home';
 function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('kernel',JSON.stringify(S))}catch(e){}},400)}
-function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS,...STUDY_CARDS]}
+function cards(){return [...S.gen,...S.mine,...SEED,...BOOK_CARDS,...TALK_CARDS,...STUDY_CARDS]}
 function find(id){return cards().find(c=>c.id===id)||S.saved.find(c=>c.id===id)}
 function color(t){return COL[t]||PAL[hash(t)%PAL.length]}
 function packTitle(t){return PACK[t]||t+' ideas'}
@@ -1020,7 +1091,7 @@ function todayCount(){return S.read.date===today()?S.read.ids.length:0}
 function streakNow(){return (S.streak.last===today()||S.streak.last===yesterday())?S.streak.count:0}
 function packs(){const m=new Map();for(const c of cards()){if(c.by||c.study)continue;if(!m.has(c.tag))m.set(c.tag,[]);m.get(c.tag).push(c)}return [...m].map(([tag,items])=>({tag,title:packTitle(tag),items}))}
 function studyPacks(){return STUDIES.map(s=>({title:s.t,col:s.col,items:STUDY_CARDS.filter(c=>c.set===s.t)}))}
-function bookPacks(){const m=new Map();for(const c of cards()){if(!c.by)continue;if(!m.has(c.src))m.set(c.src,{title:c.src,author:c.by,col:cc(c),items:[]});m.get(c.src).items.push(c)}return [...m.values()]}
+function bookPacks(tk=false){const m=new Map();for(const c of cards()){if(!c.by||!!c.talk!==tk)continue;if(!m.has(c.src))m.set(c.src,{title:c.src,author:c.by,col:cc(c),items:[]});m.get(c.src).items.push(c)}return [...m.values()]}
 function shuffle(a,seed){a=[...a];let s=seed||1;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return((s^s>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2000)}
 
@@ -1169,6 +1240,7 @@ function renderExplore(){
   const bp=bookPacks(),done=b=>b.items.every(c=>isSeen(c.id));
   const bs=[...bp.filter(b=>!done(b)&&S.topics.some(t=>b.items[0].tag===t)),...bp.filter(b=>!done(b)&&!S.topics.some(t=>b.items[0].tag===t)),...bp.filter(done)];
   $('books').innerHTML=bs.map(b=>{const k=b.items.filter(c=>isSeen(c.id)).length,n=b.items.length;return `<button class="book" style="--c:${b.col}" data-book="${esc(b.title)}"><span class="bt">${esc(b.title)}</span><span class="ba">${esc(b.author)}</span><span class="bm">${k===n?'Finished ✓':n+' ideas'+(k?' · '+k+' read':'')}</span><span class="bar"><b style="width:${k/n*100}%"></b></span></button>`}).join('');
+  {const tp=bookPacks(true);$('talks').innerHTML=[...tp.filter(b=>!done(b)),...tp.filter(done)].map(b=>{const k=b.items.filter(c=>isSeen(c.id)).length,n=b.items.length;return `<button class="book" style="--c:${b.col}" data-book="${esc(b.title)}"><span class="bt">${esc(b.title)}</span><span class="ba">${esc(b.author)}</span><span class="bm">${k===n?'Finished ✓':n+' ideas'+(k?' · '+k+' read':'')}</span><span class="bar"><b style="width:${k/n*100}%"></b></span></button>`}).join('')}
   $('studies').innerHTML=studyPacks().map(s=>{const k=s.items.filter(c=>isSeen(c.id)).length,n=s.items.length;return `<button class="pack" style="--c:${s.col}" data-set="${esc(s.title)}"><small>🔬 Studies</small><h3>${esc(s.title)}</h3><div class="meta">${n} studies · ${k===n?'Finished ✓':k?k+' read':'7 min'}</div><div class="bar"><b style="width:${k/n*100}%"></b></div></button>`}).join('');
   $('tagList').innerHTML=ps.map(p=>`<option value="${esc(p.tag)}">`).join('');
 }
@@ -1182,7 +1254,7 @@ $('q').addEventListener('input',()=>{
   $('results').innerHTML=`<div class="label">${results.length} result${results.length===1?'':'s'}</div>`+(results.length?results.map(c=>miniHTML(c)).join(''):'<div class="empty">Nothing yet. Try Make 5 with that topic.</div>');
 });
 $('results').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)openReader(results,results.findIndex(c=>c.id===m.dataset.id),'Search: '+$('q').value.trim())});
-document.addEventListener('click',e=>{const st=e.target.closest('[data-set]');if(st){const s=studyPacks().find(x=>x.title===st.dataset.set);if(s){const f=s.items.findIndex(c=>!isSeen(c.id));openReader(s.items,f<0?0:f,s.title)}return}const bk=e.target.closest('[data-book]');if(bk){const b=bookPacks().find(x=>x.title===bk.dataset.book);if(b){const f=b.items.findIndex(c=>!isSeen(c.id));openReader(b.items,f<0?0:f,b.title+' · '+b.author)}return}const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
+document.addEventListener('click',e=>{const st=e.target.closest('[data-set]');if(st){const s=studyPacks().find(x=>x.title===st.dataset.set);if(s){const f=s.items.findIndex(c=>!isSeen(c.id));openReader(s.items,f<0?0:f,s.title)}return}const bk=e.target.closest('[data-book]');if(bk){const b=[...bookPacks(),...bookPacks(true)].find(x=>x.title===bk.dataset.book);if(b){const f=b.items.findIndex(c=>!isSeen(c.id));openReader(b.items,f<0?0:f,b.title+' · '+b.author)}return}const p=e.target.closest('[data-pack]');if(!p)return;const pk=packs().find(x=>x.tag===p.dataset.pack);if(!pk)return;const first=pk.items.findIndex(c=>!isSeen(c.id));openReader(pk.items,first<0?0:first,pk.title)});
 
 /* ---------- stashes ---------- */
 function stashItems(n){return n==='__liked'?S.liked.map(find).filter(Boolean):S.saved.filter(c=>c.stash===n)}
@@ -1213,7 +1285,7 @@ $('delStash').onclick=()=>{
 $('newStash').addEventListener('submit',e=>{e.preventDefault();addStash($('stashName').value);$('stashName').value='';renderStashes()});
 
 /* ---------- me ---------- */
-function topicChips(sel){return [...new Set([...SEED,...BOOK_CARDS,...STUDY_CARDS].map(c=>c.tag))].map(t=>`<button class="chip" style="--c:${color(t)}" data-topic="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}
+function topicChips(sel){return [...new Set([...SEED,...BOOK_CARDS,...TALK_CARDS,...STUDY_CARDS].map(c=>c.tag))].map(t=>`<button class="chip" style="--c:${color(t)}" data-topic="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}
 function renderMe(){
   $('stStreak').textContent=streakNow();$('stRead').textContent=S.seen.length;$('stSaved').textContent=S.saved.length;
   $('todayTxt').textContent=Math.min(todayCount(),S.goal)+' of '+S.goal+' ideas today'+(todayCount()>=S.goal?' ✓':'');
