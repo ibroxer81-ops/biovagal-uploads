@@ -1,0 +1,5 @@
+dc6978f2f4a6ef3d1e8a65223f4f68df0510134fcfe4a33e315deb6af3f0fdff  /mnt/user-data/outputs/packages/br-beginners/long-5min-upload.mp4
+1e506a07b280630ae8bf70e00130f456520de9e741d63dd9438d39a1b441b6ba  short-1.mp4
+e479a862900b1bd62bbaf6a180bef71bcb670c14c1e982bc1614ce330a3ff136  short-2.mp4
+c3f8b2c3ea6d1fbb2bd3bbe892e3aeda2c00178af1e10a0ef96e5f379e4d5919  short-3.mp4
+332a9a8c201de68e56cf7c156f6078372d3d3d75e67dfd51706e3b2dd5fb4ae7  thumbnail.png
